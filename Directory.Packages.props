@@ -1,0 +1,39 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Herald.OSS central pin. Only consumed when the DemoApp release pack binds the
+         released Herald.OSS package instead of the live sibling ProjectReference
+         (HeraldDemoAppReleaseRef=true). Local dev never restores this — it binds the
+         sibling source. Kept in lockstep with HeraldDemoAppCoreVersion in
+         Directory.Build.props. -->
+    <PackageVersion Include="Herald.OSS" Version="0.12.9" />
+    <!-- Published Herald.RestApi.* contract + host packages (OSS, Apache-2.0). -->
+    <PackageVersion Include="Herald.RestApi.Contracts" Version="0.12.9" />
+    <PackageVersion Include="Herald.RestApi.Contracts.Testing" Version="0.12.9" />
+    <PackageVersion Include="Herald.RestApi.Auth.Bearer" Version="0.12.9" />
+    <PackageVersion Include="Herald.RestApi.Host" Version="0.12.9" />
+    <!-- Published sinks + licensing contracts. -->
+    <PackageVersion Include="MMP.Herald.Sinks.HttpJson" Version="0.2.1" />
+    <PackageVersion Include="MMP.Herald.Sinks.Loki" Version="0.2.1" />
+    <PackageVersion Include="MMP.Licensing.Contracts" Version="2.3.2" />
+    <!-- Matches Herald.RestApi pins for ASP.NET Core + auth dependencies. -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.10" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.2.1" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.2.1" />
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.8.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Test stack matches Herald.RestApi. -->
+    <PackageVersion Include="FluentAssertions" Version="7.0.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.10" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.52.0" />
+  </ItemGroup>
+</Project>

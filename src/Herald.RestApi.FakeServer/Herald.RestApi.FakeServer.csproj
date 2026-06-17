@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!--
+      The package ships in the canonical Herald.RestApi.FakeServer namespace.
+      AssemblyName matches the PackageId so consumers reach for the obvious using directive.
+      The library targets net8.0 and pulls the ASP.NET Core framework via FrameworkReference.
+    -->
+    <RootNamespace>Herald.RestApi.FakeServer</RootNamespace>
+    <AssemblyName>Herald.RestApi.FakeServer</AssemblyName>
+    <PackageId>Herald.RestApi.FakeServer</PackageId>
+    <Version>0.12.9</Version>
+    <Description>Herald.RestApi.FakeServer — in-memory, no-auth REST API server that composes the Herald.RestApi.* in-memory doubles into a hosted ASP.NET Core app. Use as a target for Live Viewer development, marketing demos, and as a reference implementation when porting customer Hosts to the Herald.RestApi contracts.</Description>
+
+    <Authors>Steven Muchow</Authors>
+    <Company>MMPWorks LLC</Company>
+    <Copyright>Copyright (c) 2026 MMPWorks LLC</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+
+    <IsPackable>true</IsPackable>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!--
+      The DemoApp's loopback ingest (POST /api/logs/incoming -> AllowExternalEventInjection())
+      IS the demo: outside producers push pre-built events through the injection path so the
+      Live Viewer shows real cross-process traffic. Herald.OSS analyzer HRLD0060 requires the
+      consumer to acknowledge that injected events bypass redaction, factory stamping,
+      enrichment, and template rendering. This project owns that acknowledgment because the
+      demo vets its own synthetic + loopback content. See docs/legal/DISCLAIMERS.md.
+    -->
+    <HeraldAllowExternalInjection>true</HeraldAllowExternalInjection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      OSS standalone: every Herald dependency resolves from published NuGet packages
+      (versions centrally pinned in Directory.Packages.props). Community contract surface
+      only — the demo composes Contracts + Testing for the interfaces, the Host package for
+      endpoint mapping + SSE buffer, and the bearer-auth package's static-principal handler
+      so the no-auth demo path stays inside the supported auth-pipeline shape. The Enterprise
+      contract types the demo touches arrive transitively through Herald.RestApi.Host (those
+      contracts are pure DTO/interface shapes, Apache-2.0). The license-activation seam binds
+      ONLY MMP.Licensing.Contracts (the verify-and-read public side of the IP boundary — no
+      engine, no NSec, no minter), shipping the WaitingLicenseActivation stub.
+    -->
+    <PackageReference Include="Herald.OSS" />
+    <PackageReference Include="Herald.RestApi.Contracts" />
+    <PackageReference Include="Herald.RestApi.Contracts.Testing" />
+    <PackageReference Include="Herald.RestApi.Auth.Bearer" />
+    <PackageReference Include="Herald.RestApi.Host" />
+    <PackageReference Include="MMP.Herald.Sinks.HttpJson" />
+    <PackageReference Include="MMP.Herald.Sinks.Loki" />
+    <PackageReference Include="MMP.Licensing.Contracts" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Herald.RestApi.FakeServer.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The advertised sink catalog ships embedded in the assembly so the DemoApp tool package
+      carries it with no external-file dependency. DemoSeeder.SeedSinkCatalog reads it via
+      GetManifestResourceStream. LogicalName pins a stable resource id.
+    -->
+    <EmbeddedResource Include="Seeds\sink-catalog-manifest.json">
+      <LogicalName>Herald.RestApi.FakeServer.Seeds.sink-catalog-manifest.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

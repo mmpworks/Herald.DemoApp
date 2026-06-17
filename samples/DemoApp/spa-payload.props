@@ -1,0 +1,87 @@
+<Project>
+  <!--
+    SPA payload definition for the Herald.DemoApp tool package.
+
+    Single source of truth for (a) where the Live Viewer SPA lives on disk and
+    (b) which files are runtime assets that must ship inside the tool. Keeping
+    this in one props file means a project move or a new tab only edits here, not
+    the csproj body.
+
+    The SPA is the JSX prototype at Modules/Dashboard/ClaudeDesign/Live Viewer in
+    the Herald umbrella, a sibling repo of Herald.RestApi.FakeServer under E:\dev.
+    SpaSourceRoot is overridable so CI / a relocated checkout can point elsewhere
+    without touching this file:
+        dotnet pack -p:SpaSourceRoot=/path/to/Live Viewer/
+  -->
+  <PropertyGroup>
+    <SpaSourceRoot Condition="'$(SpaSourceRoot)' == ''">$(MSBuildThisFileDirectory)..\..\spa-src\</SpaSourceRoot>
+    <!-- Destination folder name next to the entry assembly + inside the tool payload. -->
+    <SpaPayloadFolder>spa</SpaPayloadFolder>
+  </PropertyGroup>
+
+  <!--
+    Curated runtime asset set. Each Content item copies to output (so dotnet run /
+    publish picks it up) under spa/<relative-path>. The tool packer bundles the
+    publish output into the .nupkg, so the same files ship in the installed tool.
+
+    Link preserves the source-relative layout under the spa/ folder so the iframe
+    srcs in Dashboard.html (pipeline/Pipeline Config.html, etc.) resolve unchanged.
+
+    Excluded by design (not in any Include below): admin/**, diagnostics/**,
+    package/**, screenshots/**, uploads/**, **/*.md. Those are not loaded by the
+    shell in the Community release.
+  -->
+  <ItemGroup>
+    <!-- Root shell + Live View tab assets. -->
+    <Content Include="$(SpaSourceRoot)*.html"
+             Exclude="$(SpaSourceRoot)package\**;$(SpaSourceRoot)admin\**;$(SpaSourceRoot)diagnostics\**">
+      <Link>$(SpaPayloadFolder)\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+    <Content Include="$(SpaSourceRoot)*.jsx">
+      <Link>$(SpaPayloadFolder)\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+    <Content Include="$(SpaSourceRoot)*.css">
+      <Link>$(SpaPayloadFolder)\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+    <Content Include="$(SpaSourceRoot)*.svg">
+      <Link>$(SpaPayloadFolder)\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+
+    <!-- Pipeline tab. -->
+    <Content Include="$(SpaSourceRoot)pipeline\*.html;$(SpaSourceRoot)pipeline\*.jsx;$(SpaSourceRoot)pipeline\*.css">
+      <Link>$(SpaPayloadFolder)\pipeline\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+
+    <!-- Pipeline JSON tab. -->
+    <Content Include="$(SpaSourceRoot)pipeline-json\*.html;$(SpaSourceRoot)pipeline-json\*.jsx;$(SpaSourceRoot)pipeline-json\*.css">
+      <Link>$(SpaPayloadFolder)\pipeline-json\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+
+    <!-- Log Views tab. -->
+    <Content Include="$(SpaSourceRoot)logviews\*.html;$(SpaSourceRoot)logviews\*.jsx;$(SpaSourceRoot)logviews\*.css">
+      <Link>$(SpaPayloadFolder)\logviews\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>false</Pack>
+    </Content>
+
+    <!-- the Pro Admin SPA (the pro subfolder) is DROPPED from the OSS
+         DemoApp payload. The OSS host has no Pro path (no licensing engine, no minter), so
+         the Pro two-tenant gate UI (pro-license-gate.jsx, pro-tenants.jsx, pro-api.jsx,
+         pro-app.jsx, Pro Admin.html, pro-admin.css, demo-badge.jsx) has no consumer here
+         and is paid-surface UI that must not ship in the Community package. A paid host
+         re-includes it. The forbidden-artifact CI assertion fails the pack if the spa pro
+         subfolder ever reappears. -->
+  </ItemGroup>
+</Project>

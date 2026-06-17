@@ -1,0 +1,2821 @@
+[
+  {
+    "packageId": "Herald.Sinks.Aliyun",
+    "kindKey": "aliyun_sls",
+    "kindKeys": [
+      "aliyun_sls"
+    ],
+    "displayName": "Aliyun",
+    "description": "Sends Herald log events to Alibaba Cloud Simple Log Service (SLS) via the REST PutLogs API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Endpoint host — e.g. https://cn-hangzhou.log.aliyuncs.com (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "project/logstore (required)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "accessKeyId:accessKeySecret (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Aliyun"
+  },
+  {
+    "packageId": "Herald.Sinks.AmazonS3",
+    "kindKey": "aws_s3",
+    "kindKeys": [
+      "aws_s3"
+    ],
+    "displayName": "Amazon S3",
+    "description": "Uploads Herald log events as NDJSON objects to an Amazon S3 bucket.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Bucket name (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "AWS region system name. Optional."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Key prefix. Default 'logs'."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AmazonS3"
+  },
+  {
+    "packageId": "Herald.Sinks.ApplicationInsightsHttp",
+    "kindKey": "application_insights_http",
+    "kindKeys": [
+      "application_insights_http"
+    ],
+    "displayName": "Application Insights (HTTP)",
+    "description": "POSTs Herald log events as MessageData telemetry envelopes directly to Azure Application Insights' ingestion endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "AI connection string (InstrumentationKey=...;IngestionEndpoint=...) or bare instrumentation-key GUID."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional cloud role name — populates ai.cloud.role when set."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.ApplicationInsightsHttp"
+  },
+  {
+    "packageId": "Herald.Sinks.ApplicationInsightsSdk",
+    "kindKey": "application_insights_sdk",
+    "kindKeys": [
+      "application_insights_sdk"
+    ],
+    "displayName": "Application Insights (SDK)",
+    "description": "Tracks Herald log events as TelemetryClient.TrackTrace and TrackException into Azure Application Insights via the Microsoft.ApplicationInsights SDK.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "AI connection string (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.ApplicationInsightsSdk"
+  },
+  {
+    "packageId": "Herald.Sinks.AwsCloudWatch",
+    "kindKey": "aws_cloudwatch",
+    "kindKeys": [
+      "aws_cloudwatch"
+    ],
+    "displayName": "AWS CloudWatch",
+    "description": "Writes Herald log events to an AWS CloudWatch Logs log group / log stream via PutLogEvents.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "logGroup/logStream — both required."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "AWS region system name (us-east-1, etc.). Optional — falls back to SDK default."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "'auto-create' to create the log group and stream on first write."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AwsCloudWatch"
+  },
+  {
+    "packageId": "Herald.Sinks.Axiom",
+    "kindKey": "axiom",
+    "kindKeys": [
+      "axiom"
+    ],
+    "displayName": "Axiom",
+    "description": "Ships Herald log events to Axiom via the public dataset ingest endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Axiom API token (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Dataset name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Axiom"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureAnalytics",
+    "kindKey": "azure_analytics",
+    "kindKeys": [
+      "azure_analytics"
+    ],
+    "displayName": "Azure Analytics",
+    "description": "Writes Herald log events to Azure Log Analytics / Azure Monitor via the HTTP Data Collector API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Workspace id (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Log-Type name. Default 'HeraldLog' (Azure appends _CL at query time)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Workspace key / primary or secondary shared key (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureAnalytics"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureBlobStorage",
+    "kindKey": "azure_blob",
+    "kindKeys": [
+      "azure_blob"
+    ],
+    "displayName": "Azure Blob Storage",
+    "description": "Uploads Herald log events as NDJSON blobs to an Azure Blob Storage container.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Container name (required)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional key prefix. Default 'logs'."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureBlobStorage"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureCosmosDB",
+    "kindKey": "azure_cosmosdb",
+    "kindKeys": [
+      "azure_cosmosdb"
+    ],
+    "displayName": "Azure Cosmos DB",
+    "description": "Writes Herald log events as documents in an Azure Cosmos DB container via the modern Microsoft.Azure.Cosmos v3 SDK.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Cosmos account endpoint (required). e.g. https://acct.documents.azure.com"
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "database/container (required)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Account key (primary or secondary) — required."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureCosmosDB"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureEventHub",
+    "kindKey": "azure_event_hub",
+    "kindKeys": [
+      "azure_event_hub"
+    ],
+    "displayName": "Azure Event Hub",
+    "description": "Publishes Herald log events as messages to an Azure Event Hubs partition via EventHubProducerClient.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Event Hub name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureEventHub"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureLogAnalyticsDcr",
+    "kindKey": "azure_log_analytics_dcr",
+    "kindKeys": [
+      "azure_log_analytics_dcr"
+    ],
+    "displayName": "Azure Log Analytics (DCR)",
+    "description": "Writes Herald log events to Azure Monitor via the modern Data Collection Rule (DCR)-based Log Ingestion API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "DCE logs-ingestion endpoint (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Stream name (required). Custom-HeraldLog, etc."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "DCR immutable ID (required). dcr-XXXXXXXX."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureLogAnalyticsDcr"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureServiceBus",
+    "kindKey": "azure_service_bus",
+    "kindKeys": [
+      "azure_service_bus"
+    ],
+    "displayName": "Azure Service Bus",
+    "description": "SendMessage Herald log events into an Azure Service Bus queue or topic via Azure.Messaging.ServiceBus.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Queue or topic name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureServiceBus"
+  },
+  {
+    "packageId": "Herald.Sinks.AzureTableStorage",
+    "kindKey": "azure_table_storage",
+    "kindKeys": [
+      "azure_table_storage"
+    ],
+    "displayName": "Azure Table Storage",
+    "description": "Writes Herald log events as entities into an Azure Table Storage table via Azure.Data.Tables.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Connection string OR table-service endpoint URL (https://{account}.table.core.windows.net) for DefaultAzureCredential auth."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Table name (default HeraldLogs)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Partition strategy — 'day' (default) | 'hour' | 'minute' | 'fixed'."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.AzureTableStorage"
+  },
+  {
+    "packageId": "Herald.Sinks.BetterStack",
+    "kindKey": "betterstack",
+    "kindKeys": [
+      "betterstack"
+    ],
+    "displayName": "Better Stack",
+    "description": "Ships Herald log events to Better Stack (Logtail) via the public ingest endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Source token (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.BetterStack"
+  },
+  {
+    "packageId": "Herald.Sinks.BigQuery",
+    "kindKey": "bigquery",
+    "kindKeys": [
+      "bigquery"
+    ],
+    "displayName": "BigQuery",
+    "description": "Streaming-inserts Herald log events into a Google BigQuery table via Google.Cloud.BigQuery.V2.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "GCP project ID (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "dataset.table (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.BigQuery"
+  },
+  {
+    "packageId": "Herald.Sinks.Bugsnag",
+    "kindKey": "bugsnag",
+    "kindKeys": [
+      "bugsnag"
+    ],
+    "displayName": "Bugsnag",
+    "description": "Reports Herald log events to Bugsnag via the public notify API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "api_key",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": false,
+        "default": "https://notify.bugsnag.com/"
+      },
+      {
+        "name": "release_stage",
+        "type": "string",
+        "required": false,
+        "default": "production"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Bugsnag"
+  },
+  {
+    "packageId": "Herald.Sinks.Cassandra",
+    "kindKey": "cassandra",
+    "kindKeys": [
+      "cassandra"
+    ],
+    "displayName": "Cassandra",
+    "description": "INSERTs Herald log events into a Cassandra table via the DataStax CassandraCSharpDriver.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Comma-separated contact points (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "keyspace.table (default herald.herald_logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Cassandra"
+  },
+  {
+    "packageId": "Herald.Sinks.ClickHouse",
+    "kindKey": "clickhouse",
+    "kindKeys": [
+      "clickhouse"
+    ],
+    "displayName": "ClickHouse",
+    "description": "Inserts Herald log events into a ClickHouse table via the ClickHouse.Client driver.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "ClickHouse connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Table name (default herald_logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.ClickHouse"
+  },
+  {
+    "packageId": "Herald.Sinks.Coralogix",
+    "kindKey": "coralogix",
+    "kindKeys": [
+      "coralogix"
+    ],
+    "displayName": "Coralogix",
+    "description": "Ships Herald log events to Coralogix via the bulk-logs ingest endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": false,
+        "default": "https://ingress.coralogix.com/api/v1/logs"
+      },
+      {
+        "name": "private_key",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "application_name",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "subsystem_name",
+        "type": "string",
+        "required": true,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Coralogix"
+  },
+  {
+    "packageId": "Herald.Sinks.Couchbase",
+    "kindKey": "couchbase",
+    "kindKeys": [
+      "couchbase"
+    ],
+    "displayName": "Couchbase",
+    "description": "Upserts Herald log events as JSON documents into a Couchbase bucket / scope / collection via CouchbaseNetClient.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "connection_string",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "password",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "bucket",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "scope",
+        "type": "string",
+        "required": false,
+        "default": "_default"
+      },
+      {
+        "name": "collection",
+        "type": "string",
+        "required": false,
+        "default": "_default"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Couchbase"
+  },
+  {
+    "packageId": "Herald.Sinks.Datadog",
+    "kindKey": "datadog",
+    "kindKeys": [
+      "datadog"
+    ],
+    "displayName": "Datadog",
+    "description": "Posts Herald log events to Datadog's HTTP log intake.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": false,
+        "default": "https://http-intake.logs.datadoghq.com"
+      },
+      {
+        "name": "api_key",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "service",
+        "type": "string",
+        "required": false,
+        "default": "herald"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Datadog"
+  },
+  {
+    "packageId": "Herald.Sinks.Debug",
+    "kindKey": "debug",
+    "kindKeys": [
+      "debug"
+    ],
+    "displayName": "Debug",
+    "description": "Writes Herald log events to System.Diagnostics.Debug.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional category prefix forwarded to Debug.WriteLine(msg, category)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Debug"
+  },
+  {
+    "packageId": "Herald.Sinks.Discord",
+    "kindKey": "discord",
+    "kindKeys": [
+      "discord"
+    ],
+    "displayName": "Discord",
+    "description": "Posts Herald log events to a Discord channel via incoming webhooks.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Webhook URL (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Discord"
+  },
+  {
+    "packageId": "Herald.Sinks.DynamoDB",
+    "kindKey": "dynamodb",
+    "kindKeys": [
+      "dynamodb"
+    ],
+    "displayName": "DynamoDB",
+    "description": "PutItems Herald log events into a DynamoDB table via AWSSDK.DynamoDBv2.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "AWS region system name (required, e.g. us-east-1)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Table name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.DynamoDB"
+  },
+  {
+    "packageId": "Herald.Sinks.Dynatrace",
+    "kindKey": "dynatrace",
+    "kindKeys": [
+      "dynatrace"
+    ],
+    "displayName": "Dynatrace",
+    "description": "Posts Herald log events to Dynatrace Generic Log Ingest API via HTTP with Api-Token authentication.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Environment URL (required). e.g. https://abc123.live.dynatrace.com"
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "API token with logs.ingest scope (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Dynatrace"
+  },
+  {
+    "packageId": "Herald.Sinks.Elasticsearch",
+    "kindKey": "elasticsearch",
+    "kindKeys": [
+      "elasticsearch"
+    ],
+    "displayName": "Elasticsearch",
+    "description": "Sends Herald log events to Elasticsearch as JSON documents via the Bulk API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "base_url",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "index_prefix",
+        "type": "string",
+        "required": false,
+        "default": "herald-logs"
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "password",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "api_key",
+        "type": "string",
+        "required": false,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Elasticsearch"
+  },
+  {
+    "packageId": "Herald.Sinks.ElmahIo",
+    "kindKey": "elmahio",
+    "kindKeys": [
+      "elmahio"
+    ],
+    "displayName": "elmah.io",
+    "description": "Ships Herald log events to elmah.io's error-tracking service via the v3 bulk messages API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Log id (required)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "API key (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.ElmahIo"
+  },
+  {
+    "packageId": "Herald.Sinks.Email",
+    "kindKey": "email",
+    "kindKeys": [
+      "email"
+    ],
+    "displayName": "Email",
+    "description": "Sends Herald log events as SMTP email via MailKit.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "smtp_host",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "smtp_port",
+        "type": "integer",
+        "required": true,
+        "default": "587"
+      },
+      {
+        "name": "from_address",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "to_addresses",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "password",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "use_start_tls",
+        "type": "boolean",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "subject_template",
+        "type": "string",
+        "required": false,
+        "default": "\"[Herald"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Email"
+  },
+  {
+    "packageId": "Herald.Sinks.EventLog",
+    "kindKey": "event_log",
+    "kindKeys": [
+      "event_log"
+    ],
+    "displayName": "Windows Event Log",
+    "description": "Writes Herald log events to the Windows Event Log.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Machine name. Defaults to '.' (local)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Log name. Defaults to 'Application'."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Event Source name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.EventLog"
+  },
+  {
+    "packageId": "Herald.Sinks.Exceptionless",
+    "kindKey": "exceptionless",
+    "kindKeys": [
+      "exceptionless"
+    ],
+    "displayName": "Exceptionless",
+    "description": "Forwards Herald log events to the Exceptionless error-tracking platform via the v2 events API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Server URL. Default https://collector.exceptionless.io. Override for self-hosted."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "API key (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Exceptionless"
+  },
+  {
+    "packageId": "Herald.Sinks.File",
+    "kindKey": "text_file",
+    "kindKeys": [
+      "text_file",
+      "json_file"
+    ],
+    "displayName": "File",
+    "description": "Writes Herald log events to disk.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "fileNamePattern",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "logDirectory",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "logExtension",
+        "type": "string",
+        "required": false,
+        "default": "ndjson"
+      },
+      {
+        "name": "logFileTemplate",
+        "type": "string",
+        "required": false,
+        "default": "log-file"
+      },
+      {
+        "name": "maxFileSize",
+        "type": "string",
+        "required": false,
+        "default": "10Mb"
+      },
+      {
+        "name": "maxRetainedFiles",
+        "type": "int",
+        "required": false,
+        "default": "50"
+      },
+      {
+        "name": "retentionDays",
+        "type": "int",
+        "required": false,
+        "default": "30"
+      },
+      {
+        "name": "logOutputType",
+        "type": "string",
+        "required": false,
+        "default": "text"
+      },
+      {
+        "name": "namePattern",
+        "type": "string",
+        "required": false,
+        "default": "yyyyMMdd"
+      },
+      {
+        "name": "rollingInterval",
+        "type": "string",
+        "required": false,
+        "default": "hourly"
+      },
+      {
+        "name": "rollingLogsEnabled",
+        "type": "bool",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "totalSizeCap",
+        "type": "string",
+        "required": false,
+        "default": "10Mb"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.File",
+    "notes": "multi-kind package registers 2 provider kinds: ['text_file', 'json_file']; 2 mmpform files merged for config fields"
+  },
+  {
+    "packageId": "Herald.Sinks.GenericWebhook",
+    "kindKey": "webhook",
+    "kindKeys": [
+      "webhook"
+    ],
+    "displayName": "Generic Webhook",
+    "description": "Generic HTTP webhook sink with optional rules engine.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "url",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "headers",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "content_type",
+        "type": "string",
+        "required": false,
+        "default": "application/json"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.GenericWebhook"
+  },
+  {
+    "packageId": "Herald.Sinks.GodotConsole",
+    "kindKey": "godot_console",
+    "kindKeys": [
+      "godot_console"
+    ],
+    "displayName": "Godot Console",
+    "description": "Routes Herald log events to Godot 4.x's built-in console output channels.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional category prefix prepended to every emitted line."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.GodotConsole"
+  },
+  {
+    "packageId": "Herald.Sinks.GoogleCloudLogging",
+    "kindKey": "gcp_logging",
+    "kindKeys": [
+      "gcp_logging"
+    ],
+    "displayName": "Google Cloud Logging",
+    "description": "Writes Herald log events to Google Cloud Logging (formerly Stackdriver) via LoggingServiceV2Client.WriteLogEntries.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "project_id",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "log_id",
+        "type": "string",
+        "required": false,
+        "default": "herald"
+      },
+      {
+        "name": "resource_type",
+        "type": "string",
+        "required": false,
+        "default": "global"
+      },
+      {
+        "name": "resource_labels",
+        "type": "string",
+        "required": false,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.GoogleCloudLogging"
+  },
+  {
+    "packageId": "Herald.Sinks.GoogleCloudPubSub",
+    "kindKey": "google_pubsub",
+    "kindKeys": [
+      "google_pubsub"
+    ],
+    "displayName": "Google Cloud Pub/Sub",
+    "description": "Publish Herald log events into a Google Cloud Pub/Sub topic via Google.Cloud.PubSub.V1.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "GCP project ID (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Topic ID (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.GoogleCloudPubSub"
+  },
+  {
+    "packageId": "Herald.Sinks.Graylog",
+    "kindKey": "graylog",
+    "kindKeys": [
+      "graylog"
+    ],
+    "displayName": "Graylog",
+    "description": "Sends Herald log events as GELF 1.1 messages to Graylog over HTTP or TCP.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Endpoint — HTTP URL or host:port for TCP (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Source host override. Defaults to Environment.MachineName."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "'tcp' for TCP transport; default is HTTP."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Graylog"
+  },
+  {
+    "packageId": "Herald.Sinks.HelloWorld",
+    "kindKey": "hello_world",
+    "kindKeys": [
+      "hello_world"
+    ],
+    "displayName": "Hello World",
+    "description": "Test-only Herald sink.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Ignored. The sink does nothing with this value."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Ignored."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Ignored."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.HelloWorld"
+  },
+  {
+    "packageId": "Herald.Sinks.Honeycomb",
+    "kindKey": "honeycomb",
+    "kindKeys": [
+      "honeycomb"
+    ],
+    "displayName": "Honeycomb",
+    "description": "Posts Herald log events to Honeycomb's batch ingest endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional endpoint override (Refinery / self-hosted)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Honeycomb dataset name."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Honeycomb API key — X-Honeycomb-Team."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Honeycomb"
+  },
+  {
+    "packageId": "Herald.Sinks.HttpJson",
+    "kindKey": "http_json",
+    "kindKeys": [
+      "http_json"
+    ],
+    "displayName": "HTTP JSON",
+    "description": "Posts Herald log events as newline-delimited JSON (NDJSON) over HTTP.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Target endpoint URL. POST with Content-Type application/x-ndjson."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.HttpJson"
+  },
+  {
+    "packageId": "Herald.Sinks.InfluxDB",
+    "kindKey": "influxdb",
+    "kindKeys": [
+      "influxdb"
+    ],
+    "displayName": "InfluxDB",
+    "description": "Writes Herald log events to InfluxDB v2 via line protocol over HTTP.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "server_url",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "organization",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "bucket",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.InfluxDB"
+  },
+  {
+    "packageId": "Herald.Sinks.InMemory",
+    "kindKey": "in_memory",
+    "kindKeys": [
+      "in_memory"
+    ],
+    "displayName": "In Memory",
+    "description": "Retains Herald log events in-memory so tests can assert against what the pipeline produced.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional retention capacity as a positive integer string."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.InMemory"
+  },
+  {
+    "packageId": "Herald.Sinks.Kafka",
+    "kindKey": "kafka",
+    "kindKeys": [
+      "kafka"
+    ],
+    "displayName": "Kafka",
+    "description": "Produces Herald log events as JSON messages to a Kafka topic via Confluent.Kafka.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "bootstrap_servers",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "sasl_mechanism",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "sasl_username",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "sasl_password",
+        "type": "string",
+        "required": false,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Kafka"
+  },
+  {
+    "packageId": "Herald.Sinks.Kinesis",
+    "kindKey": "kinesis",
+    "kindKeys": [
+      "kinesis"
+    ],
+    "displayName": "Kinesis",
+    "description": "PutRecords Herald log events into an AWS Kinesis Data Stream via AWSSDK.Kinesis.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "AWS region system name (required, e.g. us-east-1)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Stream name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Kinesis"
+  },
+  {
+    "packageId": "Herald.Sinks.Loggly",
+    "kindKey": "loggly",
+    "kindKeys": [
+      "loggly"
+    ],
+    "displayName": "Loggly",
+    "description": "Ships Herald log events to Loggly via the bulk HTTP endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional tag. Default 'herald'."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Customer token (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Loggly"
+  },
+  {
+    "packageId": "Herald.Sinks.LogzIo",
+    "kindKey": "logzio",
+    "kindKeys": [
+      "logzio"
+    ],
+    "displayName": "Logz.io",
+    "description": "Ships Herald log events to Logz.io's bulk HTTP listener.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Listener URL. Default https://listener.logz.io:8071/ (override for EU/AU)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Log type. Default 'herald'."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Account token (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.LogzIo"
+  },
+  {
+    "packageId": "Herald.Sinks.Loki",
+    "kindKey": "loki",
+    "kindKeys": [
+      "loki"
+    ],
+    "displayName": "Loki",
+    "description": "Posts Herald log events to Grafana Loki's push endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "bearer_token",
+        "type": "string",
+        "required": false,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Loki"
+  },
+  {
+    "packageId": "Herald.Sinks.Mezmo",
+    "kindKey": "mezmo",
+    "kindKeys": [
+      "mezmo"
+    ],
+    "displayName": "Mezmo",
+    "description": "Ships Herald log events to Mezmo (formerly LogDNA) via the public /logs/ingest endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Mezmo ingest key (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Hostname (required, becomes the source host on ingest)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Mezmo"
+  },
+  {
+    "packageId": "Herald.Sinks.MicrosoftTeams",
+    "kindKey": "ms_teams",
+    "kindKeys": [
+      "ms_teams"
+    ],
+    "displayName": "Microsoft Teams",
+    "description": "Posts Herald log events to a Microsoft Teams channel via an incoming webhook.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Incoming webhook URL (required)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional title override. Default is '[level] category'."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.MicrosoftTeams"
+  },
+  {
+    "packageId": "Herald.Sinks.MongoDB",
+    "kindKey": "mongodb",
+    "kindKeys": [
+      "mongodb"
+    ],
+    "displayName": "MongoDB",
+    "description": "Writes Herald log events as BSON documents into a MongoDB collection.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "MongoDB connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "database.collection (default herald.logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.MongoDB"
+  },
+  {
+    "packageId": "Herald.Sinks.Mqtt",
+    "kindKey": "mqtt",
+    "kindKeys": [
+      "mqtt"
+    ],
+    "displayName": "Mqtt",
+    "description": "Publishes Herald log events as JSON messages to an MQTT broker via MQTTnet.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "broker",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "required": false,
+        "default": "herald/logs"
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "password",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "qos",
+        "type": "string",
+        "required": false,
+        "default": "at_most_once"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Mqtt"
+  },
+  {
+    "packageId": "Herald.Sinks.MSSqlServer",
+    "kindKey": "mssql",
+    "kindKeys": [
+      "mssql"
+    ],
+    "displayName": "Microsoft SQL Server",
+    "description": "Writes Herald log events as rows in a Microsoft SQL Server or Azure SQL table.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "schema.table (default dbo.Logs)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "'auto-create' to enable CREATE TABLE IF NOT EXISTS DDL on first write."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.MSSqlServer"
+  },
+  {
+    "packageId": "Herald.Sinks.MySQL",
+    "kindKey": "mysql",
+    "kindKeys": [
+      "mysql"
+    ],
+    "displayName": "MySQL",
+    "description": "Writes Herald log events as rows in a MySQL or MariaDB table via MySqlConnector (the modern, fully-async, open-source driver).",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Table name. Default 'logs'. Alphanumeric + underscore only."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "'auto-create' to enable CREATE TABLE IF NOT EXISTS DDL on first write."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.MySQL"
+  },
+  {
+    "packageId": "Herald.Sinks.Nats",
+    "kindKey": "nats",
+    "kindKeys": [
+      "nats"
+    ],
+    "displayName": "Nats",
+    "description": "Publishes Herald log events as JSON messages to a NATS subject via NATS.Client.Core (the modern v2 line).",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "NATS server URL (required, e.g. nats://localhost:4222)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Subject (default herald.logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Nats"
+  },
+  {
+    "packageId": "Herald.Sinks.NewRelicLogs",
+    "kindKey": "newrelic_logs",
+    "kindKeys": [
+      "newrelic_logs"
+    ],
+    "displayName": "New Relic Logs",
+    "description": "Ships Herald log events to the New Relic Logs ingest API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Endpoint. Default https://log-api.newrelic.com/log/v1 (US). Use log-api.eu.newrelic.com for EU."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "License key (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.NewRelicLogs"
+  },
+  {
+    "packageId": "Herald.Sinks.OpenSearch",
+    "kindKey": "opensearch",
+    "kindKeys": [
+      "opensearch"
+    ],
+    "displayName": "OpenSearch",
+    "description": "Indexes Herald log events into an OpenSearch cluster via the _bulk HTTP API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Cluster endpoint (required). e.g. https://opensearch.example.com"
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Index-name template. Default 'herald-logs-{0:yyyy-MM-dd}'."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Basic-auth username (optional). Password via code-first ctor only."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.OpenSearch"
+  },
+  {
+    "packageId": "Herald.Sinks.Otlp",
+    "kindKey": "otlp_json",
+    "kindKeys": [
+      "otlp_json",
+      "otlp_protobuf",
+      "protobuf_file"
+    ],
+    "displayName": "OTLP",
+    "description": "Three sinks for the OpenTelemetry Logs Protocol that share serialization infrastructure: OtlpJsonLogSink posts JSON to an OTLP collector, OtlpProtobufLogSink posts binary protobuf to the same endpoint, and ProtobufFileLogSink writes length-delimited protobuf records to a local .pb file for offline ingestion.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Collector endpoint (network sinks) — /v1/logs appended automatically."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Otlp",
+    "notes": "multi-kind package registers 3 provider kinds: ['otlp_json', 'otlp_protobuf', 'protobuf_file']"
+  },
+  {
+    "packageId": "Herald.Sinks.OtlpGrpc",
+    "kindKey": "otlp_grpc",
+    "kindKeys": [
+      "otlp_grpc"
+    ],
+    "displayName": "OTLP (gRPC)",
+    "description": "Exports Herald log events to an OpenTelemetry collector over OTLP/gRPC.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Collector address (required), e.g. http://otel-collector:4317."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.OtlpGrpc"
+  },
+  {
+    "packageId": "Herald.Sinks.PagerDuty",
+    "kindKey": "pagerduty",
+    "kindKeys": [
+      "pagerduty"
+    ],
+    "displayName": "PagerDuty",
+    "description": "Posts Herald log events to PagerDuty's Events API v2 for incident creation.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "routing_key",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "component",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": false,
+        "default": "https://events.pagerduty.com/v2/enqueue"
+      },
+      {
+        "name": "dedup_strategy",
+        "type": "string",
+        "required": false,
+        "default": "auto"
+      },
+      {
+        "name": "custom_details_template",
+        "type": "string",
+        "required": false,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.PagerDuty"
+  },
+  {
+    "packageId": "Herald.Sinks.Parquet",
+    "kindKey": "parquet",
+    "kindKeys": [
+      "parquet"
+    ],
+    "displayName": "Parquet",
+    "description": "Writes Herald log events as Apache Parquet files for long-term analytical storage.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Output directory (required). Created if missing."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "File-name prefix, default 'herald-logs'."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Parquet"
+  },
+  {
+    "packageId": "Herald.Sinks.PostgreSQL",
+    "kindKey": "postgresql",
+    "kindKeys": [
+      "postgresql"
+    ],
+    "displayName": "PostgreSQL",
+    "description": "Writes Herald log events as rows in a PostgreSQL table.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "schema.table (default public.logs)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "'auto-create' to enable CREATE TABLE IF NOT EXISTS DDL."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.PostgreSQL"
+  },
+  {
+    "packageId": "Herald.Sinks.Pulsar",
+    "kindKey": "pulsar",
+    "kindKeys": [
+      "pulsar"
+    ],
+    "displayName": "Pulsar",
+    "description": "Sends Herald log events to an Apache Pulsar topic via DotPulsar.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Pulsar service URL (required, e.g. pulsar://localhost:6650)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Topic (required, e.g. persistent://public/default/herald-logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Pulsar"
+  },
+  {
+    "packageId": "Herald.Sinks.RabbitMQ",
+    "kindKey": "rabbitmq",
+    "kindKeys": [
+      "rabbitmq"
+    ],
+    "displayName": "RabbitMQ",
+    "description": "Publishes Herald log events as JSON messages onto a RabbitMQ exchange with a caller-supplied routing key.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "AMQP connection URI (required). amqp://user:pass@host:5672/vhost"
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "exchange/routingKey (default herald.logs with empty routing key)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "'transient' to publish non-persistent; anything else keeps persistent=true."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.RabbitMQ"
+  },
+  {
+    "packageId": "Herald.Sinks.RavenDB",
+    "kindKey": "ravendb",
+    "kindKeys": [
+      "ravendb"
+    ],
+    "displayName": "RavenDB",
+    "description": "Stores Herald log events as documents in a RavenDB database via the official RavenDB.Client SDK.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Comma-separated cluster URLs (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Database name (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.RavenDB"
+  },
+  {
+    "packageId": "Herald.Sinks.Raygun",
+    "kindKey": "raygun",
+    "kindKeys": [
+      "raygun"
+    ],
+    "displayName": "Raygun",
+    "description": "Forwards Herald log events to the Raygun crash-reporting / error- tracking service.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "App version string. Default '1.0.0'."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "API key (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Raygun"
+  },
+  {
+    "packageId": "Herald.Sinks.Redis",
+    "kindKey": "redis",
+    "kindKeys": [
+      "redis"
+    ],
+    "displayName": "Redis",
+    "description": "Publishes Herald log events as JSON messages to a Redis PubSub channel via StackExchange.Redis.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Redis connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Channel name (default herald-logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Redis"
+  },
+  {
+    "packageId": "Herald.Sinks.RedisList",
+    "kindKey": "redis_list",
+    "kindKeys": [
+      "redis_list"
+    ],
+    "displayName": "Redis List",
+    "description": "RPUSHes Herald log events as JSON entries onto a Redis list via StackExchange.Redis.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Redis connection string (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "List key (default herald-logs)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.RedisList"
+  },
+  {
+    "packageId": "Herald.Sinks.Rollbar",
+    "kindKey": "rollbar",
+    "kindKeys": [
+      "rollbar"
+    ],
+    "displayName": "Rollbar",
+    "description": "Reports Herald log events to Rollbar via the public Items API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Rollbar access token (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Environment label (default production)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Rollbar"
+  },
+  {
+    "packageId": "Herald.Sinks.Sentry",
+    "kindKey": "sentry",
+    "kindKeys": [
+      "sentry"
+    ],
+    "displayName": "Sentry",
+    "description": "Forwards Herald log events to Sentry's store endpoint as structured events.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Sentry DSN — full URL including publicKey@host/projectId."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional logger-name override (default 'herald')."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional platform override (default 'csharp')."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Sentry"
+  },
+  {
+    "packageId": "Herald.Sinks.Seq",
+    "kindKey": "seq",
+    "kindKeys": [
+      "seq"
+    ],
+    "displayName": "Seq",
+    "description": "Posts Herald log events to a Seq server as newline-delimited CLEF over HTTP.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Seq server root URL (e.g. http://localhost:5341)."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional API key — sent as the X-Seq-ApiKey header."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Seq"
+  },
+  {
+    "packageId": "Herald.Sinks.SignalFx",
+    "kindKey": "signalfx",
+    "kindKeys": [
+      "signalfx"
+    ],
+    "displayName": "SignalFx",
+    "description": "Posts Herald log events to SignalFx / Splunk Observability Cloud's HTTP log intake.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Full ingest URL — overrides realm when set."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Realm name (e.g. us0, us1, eu0). Ignored when Uri is set."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "SignalFx access token; used as the X-SF-Token header."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.SignalFx"
+  },
+  {
+    "packageId": "Herald.Sinks.Slack",
+    "kindKey": "slack",
+    "kindKeys": [
+      "slack"
+    ],
+    "displayName": "Slack",
+    "description": "Sends Herald log events to a Slack webhook URL as formatted messages with per-level emoji.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Slack incoming webhook URL."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Slack"
+  },
+  {
+    "packageId": "Herald.Sinks.Splunk",
+    "kindKey": "splunk_hec",
+    "kindKeys": [
+      "splunk_hec"
+    ],
+    "displayName": "Splunk",
+    "description": "Posts Herald log events to Splunk's HTTP Event Collector (HEC).",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Full HEC URL or server root (default path /services/collector/event appended)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional Splunk 'host' field emitted on every event."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "HEC token — sent as Authorization: Splunk {token}."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Splunk"
+  },
+  {
+    "packageId": "Herald.Sinks.SQLite",
+    "kindKey": "sqlite",
+    "kindKeys": [
+      "sqlite"
+    ],
+    "displayName": "SQLite",
+    "description": "Writes Herald log events to an embedded SQLite database.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Sqlite connection string (required). e.g. 'Data Source=app.db'"
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Table name. Default 'logs'. Alphanumeric + underscore only."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.SQLite"
+  },
+  {
+    "packageId": "Herald.Sinks.Sqs",
+    "kindKey": "sqs",
+    "kindKeys": [
+      "sqs"
+    ],
+    "displayName": "Amazon SQS",
+    "description": "SendMessage Herald log events into an AWS SQS queue via AWSSDK.SQS.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "AWS region system name (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Queue URL (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Sqs"
+  },
+  {
+    "packageId": "Herald.Sinks.Stackify",
+    "kindKey": "stackify",
+    "kindKeys": [
+      "stackify"
+    ],
+    "displayName": "Stackify",
+    "description": "Forwards Herald log events to the Stackify Retrace logs API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Environment name. Default 'production'."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "App name. Default 'herald'."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "API key (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Stackify"
+  },
+  {
+    "packageId": "Herald.Sinks.SumoLogic",
+    "kindKey": "sumologic",
+    "kindKeys": [
+      "sumologic"
+    ],
+    "displayName": "Sumo Logic",
+    "description": "Posts Herald log events to a Sumo Logic HTTP source endpoint.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "HTTP source URL (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional X-Sumo-Host."
+      },
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional X-Sumo-Category."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.SumoLogic"
+  },
+  {
+    "packageId": "Herald.Sinks.Syslog",
+    "kindKey": "syslog",
+    "kindKeys": [
+      "syslog"
+    ],
+    "displayName": "Syslog",
+    "description": "Emits Herald log events as RFC 5424 or RFC 3164 syslog messages over UDP or TCP.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "port",
+        "type": "integer",
+        "required": false,
+        "default": "514"
+      },
+      {
+        "name": "transport",
+        "type": "string",
+        "required": false,
+        "default": "udp"
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "required": false,
+        "default": "rfc5424"
+      },
+      {
+        "name": "facility",
+        "type": "string",
+        "required": false,
+        "default": "user"
+      },
+      {
+        "name": "app_name",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "process_id",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "log_source_host",
+        "type": "string",
+        "required": false,
+        "default": null
+      },
+      {
+        "name": "structured_data_id",
+        "type": "string",
+        "required": false,
+        "default": "herald@32473"
+      },
+      {
+        "name": "structured_data_enabled",
+        "type": "boolean",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Syslog"
+  },
+  {
+    "packageId": "Herald.Sinks.TcpJsonLine",
+    "kindKey": "tcp_json_line",
+    "kindKeys": [
+      "tcp_json_line"
+    ],
+    "displayName": "TCP JSON Line",
+    "description": "Streams Herald log events as newline-delimited JSON lines over a persistent TCP connection.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Destination host name or IP."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.TcpJsonLine"
+  },
+  {
+    "packageId": "Herald.Sinks.Telegram",
+    "kindKey": "telegram",
+    "kindKeys": [
+      "telegram"
+    ],
+    "displayName": "Telegram",
+    "description": "Sends Herald log events to a Telegram chat via the Bot API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Bot token (required)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "Chat ID (required)."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.Telegram"
+  },
+  {
+    "packageId": "Herald.Sinks.TextWriter",
+    "kindKey": "text_writer",
+    "kindKeys": [
+      "text_writer"
+    ],
+    "displayName": "Text Writer",
+    "description": "Writes Herald log events to an arbitrary System.IO.TextWriter.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [],
+    "configFieldsSource": null,
+    "installHint": "dotnet add package Herald.Sinks.TextWriter",
+    "notes": "no mmpform and no config: block — configFields empty (likely code-first)"
+  },
+  {
+    "packageId": "Herald.Sinks.Trace",
+    "kindKey": "trace",
+    "kindKeys": [
+      "trace"
+    ],
+    "displayName": "Trace",
+    "description": "Writes Herald log events to System.Diagnostics.Trace listeners.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "category",
+        "type": "string",
+        "required": false,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Trace"
+  },
+  {
+    "packageId": "Herald.Sinks.Twilio",
+    "kindKey": "twilio",
+    "kindKeys": [
+      "twilio"
+    ],
+    "displayName": "Twilio",
+    "description": "Sends Herald log events as SMS messages via the Twilio Messages API.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "account_sid",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "auth_token",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "from_number",
+        "type": "string",
+        "required": true,
+        "default": null
+      },
+      {
+        "name": "to_number",
+        "type": "string",
+        "required": true,
+        "default": null
+      }
+    ],
+    "configFieldsSource": "mmpform",
+    "installHint": "dotnet add package Herald.Sinks.Twilio"
+  },
+  {
+    "packageId": "Herald.Sinks.UdpJsonLine",
+    "kindKey": "udp_json_line",
+    "kindKeys": [
+      "udp_json_line"
+    ],
+    "displayName": "UDP JSON Line",
+    "description": "Fires Herald log events as newline-delimited JSON datagrams over UDP.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Destination host name or IP."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.UdpJsonLine"
+  },
+  {
+    "packageId": "Herald.Sinks.UnityConsole",
+    "kindKey": "unity_console",
+    "kindKeys": [
+      "unity_console"
+    ],
+    "displayName": "Unity Console",
+    "description": "Routes Herald log events to Unity's console — Debug.Log, Debug.LogWarning, Debug.LogError.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "alias",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Optional category prefix prepended to every emitted line."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.UnityConsole"
+  },
+  {
+    "packageId": "Herald.Sinks.XUnit",
+    "kindKey": "xunit",
+    "kindKeys": [
+      "xunit"
+    ],
+    "displayName": "xUnit",
+    "description": "Routes Herald log events to xUnit's ITestOutputHelper so diagnostic output appears in the test report.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [],
+    "configFieldsSource": null,
+    "installHint": "dotnet add package Herald.Sinks.XUnit",
+    "notes": "no mmpform and no config: block — configFields empty (likely code-first)"
+  },
+  {
+    "packageId": "Herald.Sinks.ZeroMQ",
+    "kindKey": "zeromq",
+    "kindKeys": [
+      "zeromq"
+    ],
+    "displayName": "ZeroMQ",
+    "description": "Publishes Herald log events as JSON frames over a ZeroMQ socket via NetMQ.",
+    "minimumEdition": "Community",
+    "requiredCapabilities": [],
+    "configFields": [
+      {
+        "name": "uri",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "meaning": "ZeroMQ endpoint (required, e.g. tcp://*:5555)."
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "meaning": "Topic prefix for PUB (default herald-logs); ignored on PUSH."
+      }
+    ],
+    "configFieldsSource": "capability.config",
+    "installHint": "dotnet add package Herald.Sinks.ZeroMQ"
+  }
+]

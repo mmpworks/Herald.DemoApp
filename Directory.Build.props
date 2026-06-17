@@ -1,0 +1,95 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      Matches the sibling Herald.RestApi/Directory.Build.props baseline: net8.0 / C# 12.
+      Steve's CODING_INSTRUCTIONS.md pins C# 12 for new code; the fake follows the same rule
+      as the contract packages it composes against.
+    -->
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!--
+      Single Herald.OSS identity for the whole FakeServer process.
+
+      The FakeServer + the Herald.Sinks it references bind the sibling
+      the Herald.OSS fork project (Herald.Sinks/Directory.Build.props
+      uses the same Exists-the-sibling rule). The MMP.Licensing engine +
+      contracts, referenced for the license-activation endpoint, default
+      to the Herald.OSS NuGet package — so without this they would bind a
+      SECOND Herald.OSS copy. Two copies means two sets of the static
+      HeraldVersion / HeraldTenant capability state: the activation
+      endpoint would seed the grant on one copy and the live pipeline's
+      capability gate would read the other, so the gate would never see
+      the license. The activation flow only works when both sides share
+      one Herald.OSS.
+
+      Setting the flag here (a global property the build root owns) is
+      what makes it flow through BOTH NuGet restore and the build graph
+      to every referenced project — a per-ProjectReference
+      AdditionalProperties value reaches the build graph but NuGet restore
+      ignores it, which leaves project.assets.json recording the package
+      and re-splits the identity. The licensing submodule's
+      Directory.Build.props reads this flag and swaps its Herald.OSS
+      package reference for the same fork ProjectReference; the umbrella's
+      package hoist is skipped for those csprojs by a matching guard.
+
+      This only affects builds rooted at the FakeServer. The umbrella's
+      own build and the published MMP.Licensing package never see the
+      flag, so their nuget.org-matching path is unchanged.
+
+      The flag is carried per-reference (AdditionalProperties on the two
+      MMP.Licensing ProjectReferences in Herald.RestApi.FakeServer.csproj)
+      rather than here, because a Directory.Build.props property is local
+      to the project that declares it and does not flow to referenced
+      projects. The kept property below is the restore-evaluation switch
+      that makes the per-reference AdditionalProperties actually reach the
+      licensing projects' restore graph — see its comment.
+    -->
+
+    <!--
+      Static-graph restore is REQUIRED for the single-Herald.OSS-identity
+      wiring to hold. The MMP.Licensing ProjectReferences carry
+      AdditionalProperties="HeraldLicensingForkCoreRef=true" so the
+      licensing submodule swaps its Herald.OSS package for the shared fork
+      ProjectReference. Legacy (non-static-graph) restore drops
+      AdditionalProperties when it walks the reference graph, so
+      project.assets.json records the package and the build re-splits into
+      two Herald.OSS copies. Static-graph evaluation honors
+      AdditionalProperties through restore, so the licensing projects bind
+      the same fork project the FakeServer + sinks bind. Setting it here
+      makes a plain `dotnet build` / `dotnet test` / `dotnet publish`
+      produce one identity without anyone having to pass the switch.
+    -->
+    <RestoreUseStaticGraphEvaluation>true</RestoreUseStaticGraphEvaluation>
+
+    <!--
+      Released Herald.OSS version the Herald.DemoApp tool bundles when built in
+      release mode (2026-05-30, Max). Local dev binds the live sibling
+      the Herald.OSS ProjectReference so an edit shows up immediately. A release
+      pack passes HeraldDemoAppReleaseRef=true, which flips the FakeServer's own
+      Herald.OSS reference, the two sink references, and the licensing references
+      onto this released package. That keeps ONE released Herald.OSS identity across
+      the whole tool — the publish output carries package bits, never an in-progress
+      sibling working tree. Bump this in lockstep with the Herald.OSS release the
+      DemoApp ships against (commercial-stays-current-with-OSS rule).
+    -->
+    <HeraldDemoAppCoreVersion>0.12.9</HeraldDemoAppCoreVersion>
+
+    <!--
+      no private symbols in the OSS package. A .pdb carries
+      method / local / source-path names — private implementation detail that has no
+      place in a shipped Community artifact. DebugType=none rooted here governs EVERY
+      project the OSS DemoApp closure compiles (FakeServer, the Herald.RestApi.*
+      Community contracts, Auth, the sinks), so no .pdb is ever produced to ride into
+      the tool pack. This is the compile-time half of the clean-package guard; the CI
+      forbidden-artifact assertion is the standing regression test that proves it held.
+      A maintainer who needs symbols for a local debug session overrides
+      -p:DebugType=portable on that one build; the default ships clean.
+    -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+</Project>

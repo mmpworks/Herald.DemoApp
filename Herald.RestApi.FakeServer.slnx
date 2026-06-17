@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Herald.RestApi.FakeServer/Herald.RestApi.FakeServer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Herald.RestApi.FakeServer.Tests/Herald.RestApi.FakeServer.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/DemoApp/DemoApp.csproj" />
+  </Folder>
+</Solution>

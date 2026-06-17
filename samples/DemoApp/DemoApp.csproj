@@ -1,0 +1,152 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Herald.RestApi.FakeServer.Sample</RootNamespace>
+
+    <!--
+      Packaged distribution identity. The DemoApp ships as a global dotnet tool
+      installed with "dotnet tool install (global) Herald.DemoApp" and invoked as
+      "herald-demo". The assembly keeps its descriptive internal name; the package
+      plus command are the public-facing handles. ToolCommandName is the verb a
+      user types.
+    -->
+    <AssemblyName>Herald.RestApi.FakeServer.DemoApp</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>herald-demo</ToolCommandName>
+    <PackageId>Herald.DemoApp</PackageId>
+    <IsPackable>true</IsPackable>
+
+    <!--
+      Version is the public package version, not the FakeServer library version.
+      Pre-1.0 while the Community feature surface stabilizes. Bumped on Steve's
+      go-ahead per the version-bump rule.
+    -->
+    <Version>0.12.9</Version>
+
+    <Description>Herald DemoApp — the five-minute getting-started experience for Herald.OSS. Install as a global tool, run it, open the printed localhost URL, and watch a real Herald.OSS pipeline process live log events. Program the pipeline (levels, min-level, flight recorder, enrichers, sinks) from the embedded Live Viewer SPA. Community tier.</Description>
+    <Authors>Steven Muchow</Authors>
+    <Company>MMPWorks LLC</Company>
+    <Copyright>Copyright (c) 2026 MMPWorks LLC</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/mmpworks/Herald.OSS</PackageProjectUrl>
+    <PackageTags>herald;logging;structured-logging;dotnet;demo;dotnet-tool;observability</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!--
+      NoWarn for CA1303 (literal strings in logging) keeps the banner + console
+      output readable — a demo tool prints to a developer's terminal, not through
+      IStringLocalizer.
+    -->
+    <NoWarn>$(NoWarn);CA1303</NoWarn>
+
+    <!--
+      Bundle the referenced project assemblies (FakeServer + the Herald.RestApi.*
+      contract/host/auth chain + Herald.Sinks.HttpJson) into the tool package.
+      Those siblings are not published to NuGet, so the tool ships them inside
+      its own .nupkg rather than resolving them as external PackageReferences.
+      Herald.OSS stays an external PackageReference (it IS published) — see the
+      ItemGroup note below.
+    -->
+  </PropertyGroup>
+
+  <!--
+    SPA payload. The embedded Live Viewer is the front door of the demo. A
+    globally-installed tool can't reach the dev path the sample used to pass via
+    the spa flag, so the curated runtime asset set ships inside the package and
+    lands in a `spa/` folder next to the entry assembly. FakeServerHost resolves
+    the SPA root from AppContext.BaseDirectory/spa at runtime; the spa flag still
+    overrides for dev iteration against the live JSX tree.
+
+    The glob set is curated, not the whole Live Viewer directory: the shell only
+    loads Dashboard.html + Live Viewer.html + the pipeline / pipeline-json /
+    logviews tabs + their .jsx / .css and the root logo. admin/, diagnostics/
+    (both commented out of the shell), the package/ snapshot, screenshots/,
+    uploads/, and the *.md design docs are excluded — they are not runtime assets
+    and would bloat the package.
+
+    SpaSourceRoot is a single point of truth for the source location so a project
+    move only edits one line. See spa-payload.props for the curated include list.
+  -->
+  <Import Project="spa-payload.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Herald.RestApi.FakeServer\Herald.RestApi.FakeServer.csproj" />
+  </ItemGroup>
+
+  <!--
+    PackageReadmeFile points at README.md but the pack target only embeds a
+    readme that is also a packaged item. Include it at the package root with an
+    empty PackagePath so the nupkg carries the file the <PackageReadmeFile>
+    metadata names (otherwise pack fails NU5039). The README is the operator's
+    first contact on nuget.org, so it ships with the package.
+  -->
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!--
+    Drop the transitive apphost from the tool payload. Herald.RestApi.Host uses
+    the Web SDK with no OutputType override, so it emits its own apphost
+    (Herald.RestApi.Host.exe). That .exe rides the ProjectReference closure into
+    this tool's publish output, but it is never the entry point — the tool runs
+    Herald.RestApi.FakeServer.DemoApp.dll through the `dotnet` runner. The stray
+    .exe is dead weight in the package, so strip it from the publish directory
+    after publish and before the tool packer collects files. Targeted at the one
+    known transitive apphost; we do not edit the Host project (it is a published
+    library consumed elsewhere).
+  -->
+  <Target Name="StripTransitiveAppHost" AfterTargets="Publish">
+    <ItemGroup>
+      <_StrayAppHost Include="$(PublishDir)Herald.RestApi.Host.exe" />
+    </ItemGroup>
+    <Delete Files="@(_StrayAppHost)" Condition="Exists('%(_StrayAppHost.Identity)')" />
+  </Target>
+
+  <!--
+    clean-package scrub. The tool packer bundles the publish output
+    verbatim, so any forbidden artifact that rode in transitively (from a referenced
+    project in a SIBLING repo whose Directory.Build.props this repo cannot set) must be
+    removed from the publish directory BEFORE the packer collects files.
+
+    Two classes are stripped here:
+
+      1. Private symbols (*.pdb). DebugType=none in this repo's Directory.Build.props
+         kills the pdbs for projects this repo compiles, but Herald.OSS, the
+         Herald.RestApi.* chain, the Herald.Sinks.*, and MMP.Licensing.Contracts compile
+         in their own repos and emit pdbs that publish copies in. A .pdb leaks method /
+         local / source-path names — no place in a Community artifact.
+
+      2. The Enterprise contract surface (Herald.RestApi.Contracts.Enterprise*). The
+         direct ProjectReference is already dropped from the OSS FakeServer csproj, but
+         Herald.RestApi.Host references the Enterprise contracts, so they arrive
+         transitively. The Community demo never exposes the Enterprise interfaces; the
+         DLL is paid surface that must not ship in the OSS package.
+
+    The CI forbidden-artifact assertion (tools/check-oss-package.sh) is the standing
+    regression test that proves this scrub held — every leak found becomes a gate.
+    A maintainer who genuinely needs an artifact for a local debug build overrides
+    -p:HeraldDemoAppSkipCleanScrub=true on that one build; the default ships clean.
+  -->
+  <Target Name="ScrubOssForbiddenArtifacts"
+          AfterTargets="Publish"
+          Condition="'$(HeraldDemoAppSkipCleanScrub)' != 'true'">
+    <ItemGroup>
+      <_OssForbidden Include="$(PublishDir)**\*.pdb" />
+      <_OssForbidden Include="$(PublishDir)**\Herald.RestApi.Contracts.Enterprise.dll" />
+      <_OssForbidden Include="$(PublishDir)**\Herald.RestApi.Contracts.Enterprise.Testing.dll" />
+      <_OssForbidden Include="$(PublishDir)**\Herald.RestApi.Contracts.Enterprise.xml" />
+      <_OssForbidden Include="$(PublishDir)**\Herald.RestApi.Contracts.Enterprise.Testing.xml" />
+      <!-- Belt-and-suspenders: the engine IL + crypto stack should never reach the
+           publish dir (no engine ProjectReference), but strip them too so a future
+           accidental transitive pull can never ship. -->
+      <_OssForbidden Include="$(PublishDir)**\MMP.Licensing.dll" />
+      <_OssForbidden Include="$(PublishDir)**\NSec.Cryptography.dll" />
+      <_OssForbidden Include="$(PublishDir)**\libsodium.dll" />
+      <_OssForbidden Include="$(PublishDir)**\runtimes\**\libsodium*" />
+    </ItemGroup>
+    <Delete Files="@(_OssForbidden)" Condition="Exists('%(_OssForbidden.Identity)')" />
+    <Message Importance="high"
+             Text="ScrubOssForbiddenArtifacts: removed @(_OssForbidden->Count()) forbidden artifact(s) from the OSS publish output." />
+  </Target>
+
+</Project>

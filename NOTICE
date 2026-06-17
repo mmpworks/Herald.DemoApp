@@ -1,0 +1,8 @@
+Herald.DemoApp
+Copyright (c) 2026 MMPWorks LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It bundles and depends on:
+- Herald.OSS (Apache-2.0) — the open-source structured-logging core.
+- The Herald Live Viewer SPA (Apache-2.0), vendored under spa-src/.

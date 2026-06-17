@@ -1,0 +1,22 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+[Tt]est[Rr]esults/
+[Dd]ebug/
+[Rr]elease/
+node_modules/
+*.tsbuildinfo
+.chaos-publish/
+TestResults/
+
+# OSS extraction: never ship build outputs or local package feeds
+nupkgs/
+*.nupkg
+*.snupkg
+release-out*/
+_oss-pack/
+_toolpkg/
+_pkgs/
+spa-src/obj/
