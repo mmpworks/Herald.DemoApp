@@ -54,11 +54,11 @@ internal sealed class DemoPrincipalStartupFilter : IStartupFilter
  return next(context);
  }
 
- context.User = BuildPrincipal(options.Demo);
+ context.User = BuildPrincipal(options.Demo, options.EnableEnterpriseSurface);
  return next(context);
  }
 
- private static ClaimsPrincipal BuildPrincipal(DemoOptions demo)
+ private static ClaimsPrincipal BuildPrincipal(DemoOptions demo, bool includeEnterpriseCapabilities)
  {
  var map = BearerClaimMap.Default;
  var claims = new List<Claim>
@@ -74,12 +74,25 @@ internal sealed class DemoPrincipalStartupFilter : IStartupFilter
  AddSystemCapability(claims, map, Capabilities.Administer);
  AddSystemCapability(claims, map, Capabilities.ReadTenant);
  AddSystemCapability(claims, map, Capabilities.WriteTenant);
- AddSystemCapability(claims, map, EnterpriseCapabilities.ReadAudit);
- AddSystemCapability(claims, map, EnterpriseCapabilities.ManagePolicy);
- AddSystemCapability(claims, map, EnterpriseCapabilities.ManageGate);
+ if (includeEnterpriseCapabilities)
+ {
+ AddEnterpriseCapabilities(claims, map);
+ }
 
  var identity = new ClaimsIdentity(claims, authenticationType: "HeraldStaticPrincipal");
  return new ClaimsPrincipal(identity);
+ }
+
+ // Isolated (and never inlined) so the Community demo path — which ships
+ // WITHOUT the Enterprise contract assembly on disk — never JITs a method body
+ // that references an Enterprise type. Folding these grants back into
+ // BuildPrincipal crashes the Community tool on first request.
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+ private static void AddEnterpriseCapabilities(List<Claim> claims, BearerClaimMap map)
+ {
+ AddSystemCapability(claims, map, EnterpriseCapabilities.ReadAudit);
+ AddSystemCapability(claims, map, EnterpriseCapabilities.ManagePolicy);
+ AddSystemCapability(claims, map, EnterpriseCapabilities.ManageGate);
  }
 
  private static void AddSystemCapability(List<Claim> claims, BearerClaimMap map, Capability capability) =>

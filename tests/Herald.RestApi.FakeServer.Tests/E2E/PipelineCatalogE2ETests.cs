@@ -68,9 +68,13 @@ public sealed class PipelineCatalogE2ETests : IAsyncLifetime
  // =====================================================================
 
  /// <summary>
- /// Navigate to <c>/#/pipeline</c>. Assert the page title "Pipeline"
- /// is visible. This is the minimal smoke test that the SPA boots,
- /// the router resolves, and the page component mounts.
+ /// Navigate to the JSX SPA's pipeline entry page. The Vue SPA (and its
+ /// <c>/#/pipeline</c> route with <c>h1.oss-page-title</c>) was retired when
+ /// the JSX SPA became canonical; the pipeline surface now ships as
+ /// <c>pipeline/Pipeline Config.html</c>. The page pulls React from a CDN and
+ /// compiles JSX at runtime, so this smoke test asserts only what the server
+ /// itself serves — the document title and the React mount node — keeping it
+ /// deterministic offline.
  /// </summary>
  [Fact]
  public async Task PipelinePage_Loads()
@@ -78,13 +82,15 @@ public sealed class PipelineCatalogE2ETests : IAsyncLifetime
  if (ShouldSkip()) return;
 
  var page = await _browser!.NewPageAsync();
- await page.GotoAsync($"{_server!.BaseUrl}/#/pipeline");
+ await page.GotoAsync($"{_server!.BaseUrl}/pipeline/Pipeline%20Config.html");
 
- // The PipelineConfigPage.vue renders <h1 class="oss-page-title">Pipeline</h1>
- var heading = page.Locator("h1.oss-page-title");
- await heading.WaitForAsync(new LocatorWaitForOptions { Timeout = 10_000 });
- var text = await heading.TextContentAsync();
- text.Should().Be("Pipeline");
+ var title = await page.TitleAsync();
+ title.Should().Be("Herald — Pipeline configuration",
+ "the server must serve the canonical JSX pipeline page shell");
+
+ var mountNode = page.Locator("#root");
+ (await mountNode.CountAsync()).Should().Be(1,
+ "the React mount node must be present in the served shell");
  }
 
  // =====================================================================

@@ -22,6 +22,16 @@ public sealed class FakeServerOptions
  public DemoOptions Demo { get; set; } = new();
 
  /// <summary>
+ /// When true (the default), the host wires and maps the Enterprise contract
+ /// surface (policy / audit / gate) through the reference in-memory doubles.
+ /// The Community demo tool sets this false: its published package ships
+ /// without the Enterprise contract assemblies, so the Community demo path
+ /// must never touch an Enterprise type — with this off, those assemblies are
+ /// never loaded.
+ /// </summary>
+ public bool EnableEnterpriseSurface { get; set; } = true;
+
+ /// <summary>
  /// License-activation host configuration — the trusted-key map and accepted
  /// products the <c>POST /api/system/license/activate</c> endpoint verifies a
  /// submitted token against. Defaults to an empty trusted-key map, so the

@@ -46,9 +46,17 @@ public static class FakeServerHostExtensions
  // AddHeraldBearerAuth themselves and never load this package.
  services.AddHeraldBearerAuth(opts => opts.UseStaticPrincipal = true);
 
- // Host: the reference Host's full service registration. AddHeraldRestApiHost wires every
- // Contracts/Enterprise interface to an in-memory double + Swagger + ProblemDetails.
+ // Host: the reference Host's Community service registration — every Community
+ // Contracts interface wired to an in-memory double + Swagger + ProblemDetails.
  services.AddHeraldRestApiHost();
+
+ // Enterprise surface (policy / audit / gate) is opt-out: the Community demo tool
+ // ships without the Enterprise assemblies, so it sets EnableEnterpriseSurface=false
+ // and this branch — the only code path that loads those assemblies — never runs.
+ if (options.EnableEnterpriseSurface)
+ {
+ services.AddHeraldRestApiEnterpriseHost();
+ }
 
  // Fake-server additions on top of the Host's wiring.
  services.TryAddSingleton<SinkCatalog>();
@@ -308,6 +316,16 @@ public static class FakeServerHostExtensions
 
  // Host endpoints first; the fake's additions either layer over them or extend them.
  app.MapHeraldRestApi();
+
+ // Enterprise endpoints only when the surface is wired — see the
+ // EnableEnterpriseSurface note in AddHeraldFakeServer. The options
+ // singleton is registered there, so it is always resolvable here.
+ var enterpriseOptions = app.ServiceProvider
+ .GetRequiredService<Microsoft.Extensions.Options.IOptions<FakeServerOptions>>().Value;
+ if (enterpriseOptions.EnableEnterpriseSurface)
+ {
+ app.MapHeraldRestApiEnterprise();
+ }
 
  // Fake-server additions.
  app.MapSinkCatalogEndpoints();

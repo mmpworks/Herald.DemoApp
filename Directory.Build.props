@@ -76,7 +76,7 @@
       sibling working tree. Bump this in lockstep with the Herald.OSS release the
       DemoApp ships against (commercial-stays-current-with-OSS rule).
     -->
-    <HeraldDemoAppCoreVersion>0.12.9</HeraldDemoAppCoreVersion>
+    <HeraldDemoAppCoreVersion>0.12.10</HeraldDemoAppCoreVersion>
 
     <!--
       no private symbols in the OSS package. A .pdb carries

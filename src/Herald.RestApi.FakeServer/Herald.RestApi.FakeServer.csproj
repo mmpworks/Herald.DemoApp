@@ -8,7 +8,7 @@
     <RootNamespace>Herald.RestApi.FakeServer</RootNamespace>
     <AssemblyName>Herald.RestApi.FakeServer</AssemblyName>
     <PackageId>Herald.RestApi.FakeServer</PackageId>
-    <Version>0.12.9</Version>
+    <Version>0.12.10</Version>
     <Description>Herald.RestApi.FakeServer — in-memory, no-auth REST API server that composes the Herald.RestApi.* in-memory doubles into a hosted ASP.NET Core app. Use as a target for Live Viewer development, marketing demos, and as a reference implementation when porting customer Hosts to the Herald.RestApi contracts.</Description>
 
     <Authors>Steven Muchow</Authors>

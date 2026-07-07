@@ -46,4 +46,8 @@ var effectiveArgs = hasNoDemo
     ? forwarded.ToArray()
     : forwarded.Append("--demo").ToArray();
 
-await FakeServerHost.RunAsync(effectiveArgs).ConfigureAwait(false);
+// Community tool: the packed tool scrubs the Enterprise contract assemblies
+// from its publish output, so the Enterprise surface must stay off — with it
+// off, no code path loads those assemblies and the tool runs clean.
+await FakeServerHost.RunAsync(effectiveArgs, opts => opts.EnableEnterpriseSurface = false)
+    .ConfigureAwait(false);

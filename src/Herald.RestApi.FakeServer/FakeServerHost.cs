@@ -78,6 +78,7 @@ public static class FakeServerHost
  opts.EnableDemoMode = options.EnableDemoMode;
  opts.Url = options.Url;
  opts.Demo = options.Demo;
+ opts.EnableEnterpriseSurface = options.EnableEnterpriseSurface;
  // Forward the license-activation config. On the OSS host the trusted-key map
  // is empty by default, so the wired WaitingLicenseActivation stub verifies
  // nothing and the server stays waiting — the honest Community default. The
