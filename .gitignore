@@ -11,12 +11,7 @@ node_modules/
 .chaos-publish/
 TestResults/
 
-# OSS extraction: never ship build outputs or local package feeds
+# Build/release artifacts (not source)
 nupkgs/
-*.nupkg
-*.snupkg
 release-out*/
 _oss-pack/
-_toolpkg/
-_pkgs/
-spa-src/obj/

@@ -24,28 +24,28 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 public sealed class PipelineDraftStore
 {
- private readonly ConcurrentDictionary<(TenantId, PipelineId), DraftEntry> _drafts = new();
+    private readonly ConcurrentDictionary<(TenantId, PipelineId), DraftEntry> _drafts = new();
 
- /// <summary>Stores or replaces the draft for the named pipeline.</summary>
- public DraftEntry PutDraft(TenantId tenantId, PipelineId pipelineId, string configJson, string? displayName = null)
- {
- ArgumentNullException.ThrowIfNull(configJson);
- var entry = new DraftEntry(configJson, displayName, DateTimeOffset.UtcNow);
- _drafts[(tenantId, pipelineId)] = entry;
- return entry;
- }
+    /// <summary>Stores or replaces the draft for the named pipeline.</summary>
+    public DraftEntry PutDraft(TenantId tenantId, PipelineId pipelineId, string configJson, string? displayName = null)
+    {
+        ArgumentNullException.ThrowIfNull(configJson);
+        var entry = new DraftEntry(configJson, displayName, DateTimeOffset.UtcNow);
+        _drafts[(tenantId, pipelineId)] = entry;
+        return entry;
+    }
 
- /// <summary>Looks up the active draft; returns null when nothing is staged.</summary>
- public DraftEntry? TryGet(TenantId tenantId, PipelineId pipelineId) =>
- _drafts.TryGetValue((tenantId, pipelineId), out var entry) ? entry : null;
+    /// <summary>Looks up the active draft; returns null when nothing is staged.</summary>
+    public DraftEntry? TryGet(TenantId tenantId, PipelineId pipelineId) =>
+        _drafts.TryGetValue((tenantId, pipelineId), out var entry) ? entry : null;
 
- /// <summary>Removes the active draft and returns whether one existed.</summary>
- public bool Clear(TenantId tenantId, PipelineId pipelineId) =>
- _drafts.TryRemove((tenantId, pipelineId), out _);
+    /// <summary>Removes the active draft and returns whether one existed.</summary>
+    public bool Clear(TenantId tenantId, PipelineId pipelineId) =>
+        _drafts.TryRemove((tenantId, pipelineId), out _);
 
- /// <summary>One staged edit.</summary>
- /// <param name="ConfigJson">The serialized pipeline configuration the operator is about to publish.</param>
- /// <param name="DisplayName">Optional display-name change paired with the config edit.</param>
- /// <param name="DraftedAt">Timestamp the draft was last updated.</param>
- public sealed record DraftEntry(string ConfigJson, string? DisplayName, DateTimeOffset DraftedAt);
+    /// <summary>One staged edit.</summary>
+    /// <param name="ConfigJson">The serialized pipeline configuration the operator is about to publish.</param>
+    /// <param name="DisplayName">Optional display-name change paired with the config edit.</param>
+    /// <param name="DraftedAt">Timestamp the draft was last updated.</param>
+    public sealed record DraftEntry(string ConfigJson, string? DisplayName, DateTimeOffset DraftedAt);
 }

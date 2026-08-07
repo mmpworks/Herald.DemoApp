@@ -26,25 +26,25 @@ namespace Herald.RestApi.FakeServer;
 /// </remarks>
 public sealed class LicenseActivationOptions
 {
- /// <summary>
- /// Trusted-key map (<c>kid</c> → raw 32-byte Ed25519 public key). The
- /// verifier rejects any submitted token whose <c>kid</c> is absent from this
- /// map. Empty by default — an empty map means the server can verify nothing
- /// and stays waiting.
- /// </summary>
- public IDictionary<string, byte[]> TrustedKeys { get; } =
- new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    /// <summary>
+    /// Trusted-key map (<c>kid</c> → raw 32-byte Ed25519 public key). The
+    /// verifier rejects any submitted token whose <c>kid</c> is absent from this
+    /// map. Empty by default — an empty map means the server can verify nothing
+    /// and stays waiting.
+    /// </summary>
+    public IDictionary<string, byte[]> TrustedKeys { get; } =
+        new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
- /// <summary>
- /// The <c>prd</c> values this server accepts. A submitted token for a
- /// different product is rejected with a product-not-accepted result.
- /// Defaults to the single Pro product.
- /// </summary>
- public IList<string> AcceptedProducts { get; } = new List<string> { "herald-pro" };
+    /// <summary>
+    /// The <c>prd</c> values this server accepts. A submitted token for a
+    /// different product is rejected with a product-not-accepted result.
+    /// Defaults to the single Pro product.
+    /// </summary>
+    public IList<string> AcceptedProducts { get; } = new List<string> { "herald-pro" };
 
- /// <summary>
- /// Diagnostic name used in activation error messages so an operator can tell
- /// which server rejected a token. Defaults to the demo tool's name.
- /// </summary>
- public string CallerName { get; set; } = "Herald.DemoApp";
+    /// <summary>
+    /// Diagnostic name used in activation error messages so an operator can tell
+    /// which server rejected a token. Defaults to the demo tool's name.
+    /// </summary>
+    public string CallerName { get; set; } = "Herald.DemoApp";
 }

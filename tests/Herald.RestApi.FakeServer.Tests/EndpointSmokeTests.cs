@@ -19,128 +19,128 @@ namespace Herald.RestApi.FakeServer.Tests;
 /// </summary>
 public sealed class EndpointSmokeTests
 {
- [Fact]
- public async Task GetSinks_WithoutInclude_ReturnsLoadedAndAdvertised()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task GetSinks_WithoutInclude_ReturnsLoadedAndAdvertised()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var response = await client.GetAsync("/api/sinks");
+        var response = await client.GetAsync("/api/sinks");
 
- response.StatusCode.Should().Be(HttpStatusCode.OK);
- var body = await response.Content.ReadFromJsonAsync<SinkCatalogResponse>();
- body.Should().NotBeNull();
- body!.Loaded.Should().NotBeEmpty();
- body.Advertised.Should().NotBeEmpty();
- }
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<SinkCatalogResponse>();
+        body.Should().NotBeNull();
+        body!.Loaded.Should().NotBeEmpty();
+        body.Advertised.Should().NotBeEmpty();
+    }
 
- [Fact]
- public async Task GetSinks_LoadedOnly_OmitsAdvertised()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task GetSinks_LoadedOnly_OmitsAdvertised()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var response = await client.GetAsync("/api/sinks?include=loaded");
- var body = await response.Content.ReadFromJsonAsync<SinkCatalogResponse>();
+        var response = await client.GetAsync("/api/sinks?include=loaded");
+        var body = await response.Content.ReadFromJsonAsync<SinkCatalogResponse>();
 
- body!.Loaded.Should().NotBeEmpty();
- body.Advertised.Should().BeEmpty();
- }
+        body!.Loaded.Should().NotBeEmpty();
+        body.Advertised.Should().BeEmpty();
+    }
 
- [Fact]
- public async Task GetSinks_AdvertisedOnly_OmitsLoaded()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task GetSinks_AdvertisedOnly_OmitsLoaded()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var response = await client.GetAsync("/api/sinks?include=advertised");
- var body = await response.Content.ReadFromJsonAsync<SinkCatalogResponse>();
+        var response = await client.GetAsync("/api/sinks?include=advertised");
+        var body = await response.Content.ReadFromJsonAsync<SinkCatalogResponse>();
 
- body!.Loaded.Should().BeEmpty();
- body.Advertised.Should().NotBeEmpty();
- }
+        body!.Loaded.Should().BeEmpty();
+        body.Advertised.Should().NotBeEmpty();
+    }
 
- [Fact]
- public async Task GetEditionCapabilities_ReturnsCommunity_ByDefault()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task GetEditionCapabilities_ReturnsCommunity_ByDefault()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var response = await client.GetAsync("/api/system/edition-capabilities");
- var body = await response.Content.ReadFromJsonAsync<EditionCapabilities>();
+        var response = await client.GetAsync("/api/system/edition-capabilities");
+        var body = await response.Content.ReadFromJsonAsync<EditionCapabilities>();
 
- body.Should().NotBeNull();
- body!.Edition.Should().Be("Community");
- body.PaidSurfacesAvailable.Should().BeFalse();
- body.Features.Should().NotBeEmpty();
- }
+        body.Should().NotBeNull();
+        body!.Edition.Should().Be("Community");
+        body.PaidSurfacesAvailable.Should().BeFalse();
+        body.Features.Should().NotBeEmpty();
+    }
 
- [Fact]
- public async Task GetPipelineCatalog_ReturnsLoadedAndAdvertisedAsFlatList()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task GetPipelineCatalog_ReturnsLoadedAndAdvertisedAsFlatList()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var response = await client.GetAsync("/api/pipeline/catalog");
- var body = await response.Content.ReadFromJsonAsync<PipelineCatalogResponse>();
+        var response = await client.GetAsync("/api/pipeline/catalog");
+        var body = await response.Content.ReadFromJsonAsync<PipelineCatalogResponse>();
 
- body!.Entries.Should().NotBeEmpty();
- body.Entries.Should().Contain(e => e.Loaded);
- body.Entries.Should().Contain(e => !e.Loaded && e.InstallHint != null);
- }
+        body!.Entries.Should().NotBeEmpty();
+        body.Entries.Should().Contain(e => e.Loaded);
+        body.Entries.Should().Contain(e => !e.Loaded && e.InstallHint != null);
+    }
 
- [Fact]
- public async Task PublishFlow_StageDraftThenPublish_AppliesEdit()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task PublishFlow_StageDraftThenPublish_AppliesEdit()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- const string NewConfigJson = """{"name":"default","minimumLevel":"Warning","sinks":[]}""";
- var stage = await client.PutAsJsonAsync(
- "/api/tenants/acme/pipelines/default/draft",
- new PipelineDraftRequest(NewConfigJson, DisplayName: "Default v2"));
- stage.StatusCode.Should().Be(HttpStatusCode.OK);
+        const string NewConfigJson = """{"name":"default","minimumLevel":"Warning","sinks":[]}""";
+        var stage = await client.PutAsJsonAsync(
+            "/api/tenants/acme/pipelines/default/draft",
+            new PipelineDraftRequest(NewConfigJson, DisplayName: "Default v2"));
+        stage.StatusCode.Should().Be(HttpStatusCode.OK);
 
- var publish = await client.PostAsJsonAsync(
- "/api/pipeline/default/publish",
- new PipelinePublishRequest(new TenantId("acme")));
- publish.StatusCode.Should().Be(HttpStatusCode.OK);
+        var publish = await client.PostAsJsonAsync(
+            "/api/pipeline/default/publish",
+            new PipelinePublishRequest(new TenantId("acme")));
+        publish.StatusCode.Should().Be(HttpStatusCode.OK);
 
- var live = await client.GetAsync("/api/tenants/acme/pipelines/default");
- live.StatusCode.Should().Be(HttpStatusCode.OK);
- var pipeline = await live.Content.ReadFromJsonAsync<PipelineModel>(SerializerOptions);
- pipeline!.DisplayName.Should().Be("Default v2");
- pipeline.ConfigJson.Should().Be(NewConfigJson);
- }
+        var live = await client.GetAsync("/api/tenants/acme/pipelines/default");
+        live.StatusCode.Should().Be(HttpStatusCode.OK);
+        var pipeline = await live.Content.ReadFromJsonAsync<PipelineModel>(SerializerOptions);
+        pipeline!.DisplayName.Should().Be("Default v2");
+        pipeline.ConfigJson.Should().Be(NewConfigJson);
+    }
 
- [Fact]
- public async Task PublishFlow_WithoutStagedDraft_Returns404()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task PublishFlow_WithoutStagedDraft_Returns404()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var publish = await client.PostAsJsonAsync(
- "/api/pipeline/default/publish",
- new PipelinePublishRequest(new TenantId("acme")));
+        var publish = await client.PostAsJsonAsync(
+            "/api/pipeline/default/publish",
+            new PipelinePublishRequest(new TenantId("acme")));
 
- publish.StatusCode.Should().Be(HttpStatusCode.NotFound);
- }
+        publish.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
 
- [Fact]
- public async Task GetDraft_WhenNothingStaged_Returns204()
- {
- await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
- using var client = factory.NewClient();
+    [Fact]
+    public async Task GetDraft_WhenNothingStaged_Returns204()
+    {
+        await using var factory = new FakeServerFactory(opts => opts.EnableDemoMode = true);
+        using var client = factory.NewClient();
 
- var response = await client.GetAsync("/api/tenants/acme/pipelines/default/draft");
+        var response = await client.GetAsync("/api/tenants/acme/pipelines/default/draft");
 
- response.StatusCode.Should().Be(HttpStatusCode.NoContent);
- }
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
 
- /// <summary>
- /// JSON options matching the Host's defaults — camelCase + JsonStringEnumConverter so the
- /// <see cref="PipelineStatus"/> enum and other enums round-trip as the strings the wire
- /// format emits.
- /// </summary>
- private static readonly JsonSerializerOptions SerializerOptions = HeraldJson.CreateOptions();
+    /// <summary>
+    /// JSON options matching the Host's defaults — camelCase + JsonStringEnumConverter so the
+    /// <see cref="PipelineStatus"/> enum and other enums round-trip as the strings the wire
+    /// format emits.
+    /// </summary>
+    private static readonly JsonSerializerOptions SerializerOptions = HeraldJson.CreateOptions();
 }

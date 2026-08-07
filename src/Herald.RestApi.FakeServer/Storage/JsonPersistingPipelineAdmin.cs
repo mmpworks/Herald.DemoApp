@@ -38,139 +38,139 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 internal sealed class JsonPersistingPipelineAdmin : IPipelineAdminApi
 {
- private readonly IPipelineAdminApi _inner;
- private readonly IPipelineConfigPersister _persister;
- private readonly IPipelineRebuildCoordinator? _rebuildCoordinator;
+    private readonly IPipelineAdminApi _inner;
+    private readonly IPipelineConfigPersister _persister;
+    private readonly IPipelineRebuildCoordinator? _rebuildCoordinator;
 
- public JsonPersistingPipelineAdmin(
- IPipelineAdminApi inner,
- IPipelineConfigPersister persister,
- IPipelineRebuildCoordinator? rebuildCoordinator = null)
- {
- System.ArgumentNullException.ThrowIfNull(inner);
- System.ArgumentNullException.ThrowIfNull(persister);
- _inner = inner;
- _persister = persister;
- _rebuildCoordinator = rebuildCoordinator;
- }
+    public JsonPersistingPipelineAdmin(
+        IPipelineAdminApi inner,
+        IPipelineConfigPersister persister,
+        IPipelineRebuildCoordinator? rebuildCoordinator = null)
+    {
+        System.ArgumentNullException.ThrowIfNull(inner);
+        System.ArgumentNullException.ThrowIfNull(persister);
+        _inner = inner;
+        _persister = persister;
+        _rebuildCoordinator = rebuildCoordinator;
+    }
 
- // --- Read pass-through ------------------------------------------------
+    // --- Read pass-through ------------------------------------------------
 
- /// <inheritdoc/>
- public Task<PipelineList> ListAsync(TenantId tenantId, ListPipelinesRequest request, CancellationToken ct)
- => _inner.ListAsync(tenantId, request, ct);
+    /// <inheritdoc/>
+    public Task<PipelineList> ListAsync(TenantId tenantId, ListPipelinesRequest request, CancellationToken ct)
+        => _inner.ListAsync(tenantId, request, ct);
 
- /// <inheritdoc/>
- public Task<Pipeline?> GetAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
- => _inner.GetAsync(tenantId, pipelineId, ct);
+    /// <inheritdoc/>
+    public Task<Pipeline?> GetAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
+        => _inner.GetAsync(tenantId, pipelineId, ct);
 
- /// <inheritdoc/>
- public Task<BatchResult<PipelineId, Pipeline>> GetBatchAsync(
- TenantId tenantId, IReadOnlyList<PipelineId> pipelineIds, CancellationToken ct)
- => _inner.GetBatchAsync(tenantId, pipelineIds, ct);
+    /// <inheritdoc/>
+    public Task<BatchResult<PipelineId, Pipeline>> GetBatchAsync(
+        TenantId tenantId, IReadOnlyList<PipelineId> pipelineIds, CancellationToken ct)
+        => _inner.GetBatchAsync(tenantId, pipelineIds, ct);
 
- // --- Mutate-and-persist ----------------------------------------------
+    // --- Mutate-and-persist ----------------------------------------------
 
- /// <inheritdoc/>
- public async Task<Pipeline> CreateAsync(TenantId tenantId, CreatePipelineRequest request, CancellationToken ct)
- {
- var created = await _inner.CreateAsync(tenantId, request, ct).ConfigureAwait(false);
- await _persister.PersistAsync(tenantId, created.Id, ct).ConfigureAwait(false);
- return created;
- }
+    /// <inheritdoc/>
+    public async Task<Pipeline> CreateAsync(TenantId tenantId, CreatePipelineRequest request, CancellationToken ct)
+    {
+        var created = await _inner.CreateAsync(tenantId, request, ct).ConfigureAwait(false);
+        await _persister.PersistAsync(tenantId, created.Id, ct).ConfigureAwait(false);
+        return created;
+    }
 
- /// <inheritdoc/>
- public async Task<Pipeline> UpdateAsync(
- TenantId tenantId, PipelineId pipelineId, UpdatePipelineRequest request, CancellationToken ct)
- {
- var updated = await _inner.UpdateAsync(tenantId, pipelineId, request, ct).ConfigureAwait(false);
- await _persister.PersistAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
- return updated;
- }
+    /// <inheritdoc/>
+    public async Task<Pipeline> UpdateAsync(
+        TenantId tenantId, PipelineId pipelineId, UpdatePipelineRequest request, CancellationToken ct)
+    {
+        var updated = await _inner.UpdateAsync(tenantId, pipelineId, request, ct).ConfigureAwait(false);
+        await _persister.PersistAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
+        return updated;
+    }
 
- /// <inheritdoc/>
- public async Task DeleteAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
- {
- await _inner.DeleteAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
- // Delete intentionally does NOT remove the on-disk file — the operator's
- // bootstrap JSON is preserved so a follow-up hand-restore is possible. A future
- // "purge" verb can clear the artifact when the spec calls for it.
+    /// <inheritdoc/>
+    public async Task DeleteAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
+    {
+        await _inner.DeleteAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
+        // Delete intentionally does NOT remove the on-disk file — the operator's
+        // bootstrap JSON is preserved so a follow-up hand-restore is possible. A future
+        // "purge" verb can clear the artifact when the spec calls for it.
 
- // Route the delete to the live runtime: the coordinator tears down the
- // tenant's live pipeline so no further drained event reaches a pipeline
- // the operator removed. Optional — tests that exercise the admin in
- // isolation pass null. The other tenants' pipelines are untouched.
- if (_rebuildCoordinator is not null)
- {
- await _rebuildCoordinator.OnPipelineDeletedAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
- }
- }
+        // Route the delete to the live runtime: the coordinator tears down the
+        // tenant's live pipeline so no further drained event reaches a pipeline
+        // the operator removed. Optional — tests that exercise the admin in
+        // isolation pass null. The other tenants' pipelines are untouched.
+        if (_rebuildCoordinator is not null)
+        {
+            await _rebuildCoordinator.OnPipelineDeletedAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
+        }
+    }
 
- /// <inheritdoc/>
- public Task<Pipeline> ReloadAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
- // Reload doesn't change the bootstrap; pass-through.
- => _inner.ReloadAsync(tenantId, pipelineId, ct);
+    /// <inheritdoc/>
+    public Task<Pipeline> ReloadAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
+        // Reload doesn't change the bootstrap; pass-through.
+        => _inner.ReloadAsync(tenantId, pipelineId, ct);
 
- /// <inheritdoc/>
- public async Task<Pipeline> PauseAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
- {
- var paused = await _inner.PauseAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
- // Pause does not modify the bootstrap; the wire-side ModifiedAt bump is
- // captured in PauseAsync's response but the bootstrap envelope on disk is
- // unchanged. No persistence write needed.
- return paused;
- }
+    /// <inheritdoc/>
+    public async Task<Pipeline> PauseAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
+    {
+        var paused = await _inner.PauseAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
+        // Pause does not modify the bootstrap; the wire-side ModifiedAt bump is
+        // captured in PauseAsync's response but the bootstrap envelope on disk is
+        // unchanged. No persistence write needed.
+        return paused;
+    }
 
- /// <inheritdoc/>
- public async Task<Pipeline> ResumeAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
- {
- var resumed = await _inner.ResumeAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
- return resumed;
- }
+    /// <inheritdoc/>
+    public async Task<Pipeline> ResumeAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct)
+    {
+        var resumed = await _inner.ResumeAsync(tenantId, pipelineId, ct).ConfigureAwait(false);
+        return resumed;
+    }
 
- /// <inheritdoc/>
- public async Task<BatchResult<PipelineId, Pipeline>> ReloadBatchAsync(
- TenantId tenantId, IReadOnlyList<PipelineId> pipelineIds, CancellationToken ct)
- => await _inner.ReloadBatchAsync(tenantId, pipelineIds, ct).ConfigureAwait(false);
+    /// <inheritdoc/>
+    public async Task<BatchResult<PipelineId, Pipeline>> ReloadBatchAsync(
+        TenantId tenantId, IReadOnlyList<PipelineId> pipelineIds, CancellationToken ct)
+        => await _inner.ReloadBatchAsync(tenantId, pipelineIds, ct).ConfigureAwait(false);
 
- /// <inheritdoc/>
- public async Task<BatchResult<PipelineId, Pipeline>> UpdateBatchAsync(
- TenantId tenantId, IReadOnlyList<BatchPipelineUpdate> updates, CancellationToken ct)
- {
- var result = await _inner.UpdateBatchAsync(tenantId, updates, ct).ConfigureAwait(false);
- // Persist each successfully updated pipeline. The persister is per-pipeline so
- // a single tenant batch produces N writes (one per pipeline gate); writes to
- // distinct pipelines do not serialize against each other.
- foreach (var entry in result.Entries)
- {
- if (entry.Outcome == BatchOutcome.Found)
- {
- await _persister.PersistAsync(tenantId, entry.Key, ct).ConfigureAwait(false);
- }
- }
- return result;
- }
+    /// <inheritdoc/>
+    public async Task<BatchResult<PipelineId, Pipeline>> UpdateBatchAsync(
+        TenantId tenantId, IReadOnlyList<BatchPipelineUpdate> updates, CancellationToken ct)
+    {
+        var result = await _inner.UpdateBatchAsync(tenantId, updates, ct).ConfigureAwait(false);
+        // Persist each successfully updated pipeline. The persister is per-pipeline so
+        // a single tenant batch produces N writes (one per pipeline gate); writes to
+        // distinct pipelines do not serialize against each other.
+        foreach (var entry in result.Entries)
+        {
+            if (entry.Outcome == BatchOutcome.Found)
+            {
+                await _persister.PersistAsync(tenantId, entry.Key, ct).ConfigureAwait(false);
+            }
+        }
+        return result;
+    }
 
- /// <inheritdoc/>
- public async Task<BatchResult<PipelineId, BatchDeleteResult>> DeleteBatchAsync(
- TenantId tenantId, IReadOnlyList<PipelineId> pipelineIds, CancellationToken ct)
- {
- // See DeleteAsync — bootstrap files are preserved on delete.
- var result = await _inner.DeleteBatchAsync(tenantId, pipelineIds, ct).ConfigureAwait(false);
+    /// <inheritdoc/>
+    public async Task<BatchResult<PipelineId, BatchDeleteResult>> DeleteBatchAsync(
+        TenantId tenantId, IReadOnlyList<PipelineId> pipelineIds, CancellationToken ct)
+    {
+        // See DeleteAsync — bootstrap files are preserved on delete.
+        var result = await _inner.DeleteBatchAsync(tenantId, pipelineIds, ct).ConfigureAwait(false);
 
- // Route each successful delete to the live runtime, matching DeleteAsync.
- // Only entries the inner admin actually found are torn down; a miss never
- // tears down a live pipeline.
- if (_rebuildCoordinator is not null)
- {
- foreach (var entry in result.Entries)
- {
- if (entry.Outcome == BatchOutcome.Found)
- {
- await _rebuildCoordinator.OnPipelineDeletedAsync(tenantId, entry.Key, ct).ConfigureAwait(false);
- }
- }
- }
- return result;
- }
+        // Route each successful delete to the live runtime, matching DeleteAsync.
+        // Only entries the inner admin actually found are torn down; a miss never
+        // tears down a live pipeline.
+        if (_rebuildCoordinator is not null)
+        {
+            foreach (var entry in result.Entries)
+            {
+                if (entry.Outcome == BatchOutcome.Found)
+                {
+                    await _rebuildCoordinator.OnPipelineDeletedAsync(tenantId, entry.Key, ct).ConfigureAwait(false);
+                }
+            }
+        }
+        return result;
+    }
 }

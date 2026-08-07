@@ -20,54 +20,54 @@ namespace Herald.RestApi.FakeServer.Ingest;
 /// </remarks>
 internal static class TemplateRenderer
 {
- public static string Render(string template, IReadOnlyList<LogProperty> properties)
- {
- if (string.IsNullOrEmpty(template) || template.IndexOf('{') < 0 || properties.Count == 0)
- {
- return template;
- }
+    public static string Render(string template, IReadOnlyList<LogProperty> properties)
+    {
+        if (string.IsNullOrEmpty(template) || template.IndexOf('{') < 0 || properties.Count == 0)
+        {
+            return template;
+        }
 
- var sb = new StringBuilder(template.Length + 16);
- var i = 0;
- var n = template.Length;
- while (i < n)
- {
- var c = template[i];
- if (c != '{')
- {
- sb.Append(c);
- i++;
- continue;
- }
+        var sb = new StringBuilder(template.Length + 16);
+        var i = 0;
+        var n = template.Length;
+        while (i < n)
+        {
+            var c = template[i];
+            if (c != '{')
+            {
+                sb.Append(c);
+                i++;
+                continue;
+            }
 
- var close = template.IndexOf('}', i + 1);
- if (close < 0)
- {
- // Unterminated brace — emit the rest verbatim.
- sb.Append(template, i, n - i);
- break;
- }
+            var close = template.IndexOf('}', i + 1);
+            if (close < 0)
+            {
+                // Unterminated brace — emit the rest verbatim.
+                sb.Append(template, i, n - i);
+                break;
+            }
 
- var token = template[(i + 1)..close];
- sb.Append(ResolveToken(token, properties));
- i = close + 1;
- }
- return sb.ToString();
- }
+            var token = template[(i + 1)..close];
+            sb.Append(ResolveToken(token, properties));
+            i = close + 1;
+        }
+        return sb.ToString();
+    }
 
- // Resolves one token to its property value's string form, or re-emits the
- // token verbatim (braces included) when no property matches.
- private static string ResolveToken(string token, IReadOnlyList<LogProperty> properties)
- {
- // Strip a leading destructure (@) / stringify ($) sigil before matching.
- var name = token.Length > 0 && (token[0] == '@' || token[0] == '$') ? token[1..] : token;
- foreach (var p in properties)
- {
- if (p.Name == name)
- {
- return p.Value?.ToString() ?? "";
- }
- }
- return "{" + token + "}";
- }
+    // Resolves one token to its property value's string form, or re-emits the
+    // token verbatim (braces included) when no property matches.
+    private static string ResolveToken(string token, IReadOnlyList<LogProperty> properties)
+    {
+        // Strip a leading destructure (@) / stringify ($) sigil before matching.
+        var name = token.Length > 0 && (token[0] == '@' || token[0] == '$') ? token[1..] : token;
+        foreach (var p in properties)
+        {
+            if (p.Name == name)
+            {
+                return p.Value?.ToString() ?? "";
+            }
+        }
+        return "{" + token + "}";
+    }
 }

@@ -32,55 +32,55 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </remarks>
 internal static class LogStreamEndpoints
 {
- internal static IEndpointRouteBuilder MapLogStreamEndpoints(this IEndpointRouteBuilder app)
- {
- app.MapGet("/api/logs/stream", async (
- [FromQuery] string? tenantId,
- [FromQuery] string? pipelineId,
- [FromQuery] LogLevel? minSeverity,
- [FromQuery(Name = "kind")] string[]? kindFilter,
- [FromQuery] string? resumeFrom,
- HttpContext http,
- IEventStreamApi stream,
- JsonSerializerOptions json,
- IOptions<FakeServerOptions> options,
- CancellationToken ct) =>
- {
- var resolvedTenant = string.IsNullOrEmpty(tenantId)
- ? options.Value.Demo.SeedTenantId
- : new TenantId(tenantId);
+    internal static IEndpointRouteBuilder MapLogStreamEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/logs/stream", async (
+            [FromQuery] string? tenantId,
+            [FromQuery] string? pipelineId,
+            [FromQuery] LogLevel? minSeverity,
+            [FromQuery(Name = "kind")] string[]? kindFilter,
+            [FromQuery] string? resumeFrom,
+            HttpContext http,
+            IEventStreamApi stream,
+            JsonSerializerOptions json,
+            IOptions<FakeServerOptions> options,
+            CancellationToken ct) =>
+        {
+            var resolvedTenant = string.IsNullOrEmpty(tenantId)
+                ? options.Value.Demo.SeedTenantId
+                : new TenantId(tenantId);
 
- var request = new SubscribeRequest(
- PipelineId: string.IsNullOrEmpty(pipelineId) ? null : new PipelineId(pipelineId),
- MinSeverity: minSeverity,
- KindFilter: BuildKindFilter(kindFilter),
- ResumeFrom: resumeFrom);
+            var request = new SubscribeRequest(
+                PipelineId: string.IsNullOrEmpty(pipelineId) ? null : new PipelineId(pipelineId),
+                MinSeverity: minSeverity,
+                KindFilter: BuildKindFilter(kindFilter),
+                ResumeFrom: resumeFrom);
 
- await SseWriter.WriteAsync(
- http.Response,
- stream.SubscribeAsync(resolvedTenant, request, ct),
- json,
- heartbeatCadence: null,
- ct: ct);
- }).WithTags("LogStream");
+            await SseWriter.WriteAsync(
+                http.Response,
+                stream.SubscribeAsync(resolvedTenant, request, ct),
+                json,
+                heartbeatCadence: null,
+                ct: ct);
+        }).WithTags("LogStream");
 
- return app;
- }
+        return app;
+    }
 
- private static IReadOnlySet<EventKind>? BuildKindFilter(string[]? raw)
- {
- if (raw is null or { Length: 0 })
- {
- return null;
- }
- var set = new HashSet<EventKind>();
- foreach (var value in raw)
- {
- if (!string.IsNullOrWhiteSpace(value))
- {
- set.Add(new EventKind(value));
- }
- }
- return set.Count == 0 ? null : set;
- }
+    private static IReadOnlySet<EventKind>? BuildKindFilter(string[]? raw)
+    {
+        if (raw is null or { Length: 0 })
+        {
+            return null;
+        }
+        var set = new HashSet<EventKind>();
+        foreach (var value in raw)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                set.Add(new EventKind(value));
+            }
+        }
+        return set.Count == 0 ? null : set;
+    }
 }

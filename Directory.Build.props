@@ -15,7 +15,7 @@
       Single Herald.OSS identity for the whole FakeServer process.
 
       The FakeServer + the Herald.Sinks it references bind the sibling
-      the Herald.OSS fork project (Herald.Sinks/Directory.Build.props
+      /e/dev/Herald.OSS fork project (Herald.Sinks/Directory.Build.props
       uses the same Exists-the-sibling rule). The MMP.Licensing engine +
       contracts, referenced for the license-activation endpoint, default
       to the Herald.OSS NuGet package — so without this they would bind a
@@ -68,7 +68,7 @@
     <!--
       Released Herald.OSS version the Herald.DemoApp tool bundles when built in
       release mode (2026-05-30, Max). Local dev binds the live sibling
-      the Herald.OSS ProjectReference so an edit shows up immediately. A release
+      /e/dev/Herald.OSS ProjectReference so an edit shows up immediately. A release
       pack passes HeraldDemoAppReleaseRef=true, which flips the FakeServer's own
       Herald.OSS reference, the two sink references, and the licensing references
       onto this released package. That keeps ONE released Herald.OSS identity across
@@ -76,10 +76,10 @@
       sibling working tree. Bump this in lockstep with the Herald.OSS release the
       DemoApp ships against (commercial-stays-current-with-OSS rule).
     -->
-    <HeraldDemoAppCoreVersion>0.12.10</HeraldDemoAppCoreVersion>
+    <HeraldDemoAppCoreVersion>0.13.0</HeraldDemoAppCoreVersion>
 
     <!--
-      no private symbols in the OSS package. A .pdb carries
+      2026-06-03 (Max): no private symbols in the OSS package. A .pdb carries
       method / local / source-path names — private implementation detail that has no
       place in a shipped Community artifact. DebugType=none rooted here governs EVERY
       project the OSS DemoApp closure compiles (FakeServer, the Herald.RestApi.*

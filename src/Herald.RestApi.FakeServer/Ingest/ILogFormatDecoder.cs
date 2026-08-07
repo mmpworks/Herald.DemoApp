@@ -28,13 +28,13 @@ namespace Herald.RestApi.FakeServer.Ingest;
 /// </remarks>
 internal interface ILogFormatDecoder
 {
- /// <summary>The format this decoder owns.</summary>
- IngestFormat Format { get; }
+    /// <summary>The format this decoder owns.</summary>
+    IngestFormat Format { get; }
 
- /// <summary>
- /// Decodes <paramref name="line"/> into <paramref name="events"/>. Returns
- /// <c>true</c> on a well-formed line (even if it yielded zero events),
- /// <c>false</c> on a malformed line.
- /// </summary>
- bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events);
+    /// <summary>
+    /// Decodes <paramref name="line"/> into <paramref name="events"/>. Returns
+    /// <c>true</c> on a well-formed line (even if it yielded zero events),
+    /// <c>false</c> on a malformed line.
+    /// </summary>
+    bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events);
 }

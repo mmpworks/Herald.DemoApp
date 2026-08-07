@@ -18,11 +18,11 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// project-pipeline-json-bootstrap-chrome-split memory rule):
 /// </para>
 /// <list type="bullet">
-/// <item><description><b>In bootstrap:</b> pipeline name, buffer config, sinks, filters,
-/// the ordered NAME arrays for levels / categories / enrichers, the minimumLevel
-/// name pointer, the flightRecorder name pointer.</description></item>
-/// <item><description><b>In liveViewer chrome (separate file):</b> per-name style + active
-/// overlay. Operator-visible UX, not pipeline behavior.</description></item>
+///   <item><description><b>In bootstrap:</b> pipeline name, buffer config, sinks, filters,
+///     the ordered NAME arrays for levels / categories / enrichers, the minimumLevel
+///     name pointer, the flightRecorder name pointer.</description></item>
+///   <item><description><b>In liveViewer chrome (separate file):</b> per-name style + active
+///     overlay. Operator-visible UX, not pipeline behavior.</description></item>
 /// </list>
 /// <para>
 /// <b>Why an envelope and not the raw config:</b> the envelope carries the
@@ -42,48 +42,48 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 internal sealed record PipelineConfigFile
 {
- /// <summary>Schema version the current binary writes. v1 = initial release.</summary>
- public const int CurrentSchemaVersion = 1;
+    /// <summary>Schema version the current binary writes. v1 = initial release.</summary>
+    public const int CurrentSchemaVersion = 1;
 
- /// <summary>The schema version embedded in this file.</summary>
- public int SchemaVersion { get; init; }
+    /// <summary>The schema version embedded in this file.</summary>
+    public int SchemaVersion { get; init; }
 
- /// <summary>The tenant id the file's path encodes.</summary>
- public TenantId TenantId { get; init; }
+    /// <summary>The tenant id the file's path encodes.</summary>
+    public TenantId TenantId { get; init; }
 
- /// <summary>The pipeline id the file's path encodes.</summary>
- public PipelineId PipelineId { get; init; }
+    /// <summary>The pipeline id the file's path encodes.</summary>
+    public PipelineId PipelineId { get; init; }
 
- /// <summary>Display name carried on the wire <see cref="Pipeline"/> record.</summary>
- public string DisplayName { get; init; } = string.Empty;
+    /// <summary>Display name carried on the wire <see cref="Pipeline"/> record.</summary>
+    public string DisplayName { get; init; } = string.Empty;
 
- /// <summary>UTC instant the most recent mutation finished writing.</summary>
- public DateTimeOffset SavedAt { get; init; }
+    /// <summary>UTC instant the most recent mutation finished writing.</summary>
+    public DateTimeOffset SavedAt { get; init; }
 
- /// <summary>
- /// The bootstrap document — what QuickLogBuilder produces and what the SPA's
- /// Pipeline JSON tab shows under <c>bootstrap.config</c>.
- /// </summary>
- public PipelineBootstrap Config { get; init; } = new();
+    /// <summary>
+    /// The bootstrap document — what QuickLogBuilder produces and what the SPA's
+    /// Pipeline JSON tab shows under <c>bootstrap.config</c>.
+    /// </summary>
+    public PipelineBootstrap Config { get; init; } = new();
 
- /// <summary>
- /// Builds an envelope from the wire <see cref="Pipeline"/> record. The
- /// <paramref name="config"/> argument carries the inner bootstrap; this method
- /// stitches it onto the envelope along with the schema-version, path ids, and
- /// timestamp.
- /// </summary>
- public static PipelineConfigFile From(
- Pipeline pipeline,
- PipelineBootstrap config,
- DateTimeOffset savedAt) => new()
- {
- SchemaVersion = CurrentSchemaVersion,
- TenantId = pipeline.TenantId,
- PipelineId = pipeline.Id,
- DisplayName = pipeline.DisplayName,
- SavedAt = savedAt,
- Config = config,
- };
+    /// <summary>
+    /// Builds an envelope from the wire <see cref="Pipeline"/> record. The
+    /// <paramref name="config"/> argument carries the inner bootstrap; this method
+    /// stitches it onto the envelope along with the schema-version, path ids, and
+    /// timestamp.
+    /// </summary>
+    public static PipelineConfigFile From(
+        Pipeline pipeline,
+        PipelineBootstrap config,
+        DateTimeOffset savedAt) => new()
+    {
+        SchemaVersion = CurrentSchemaVersion,
+        TenantId = pipeline.TenantId,
+        PipelineId = pipeline.Id,
+        DisplayName = pipeline.DisplayName,
+        SavedAt = savedAt,
+        Config = config,
+    };
 }
 
 /// <summary>
@@ -123,55 +123,55 @@ internal sealed record PipelineConfigFile
 /// </remarks>
 internal sealed record PipelineBootstrap
 {
- /// <summary>Pipeline display name (mirrors <see cref="Pipeline.DisplayName"/>).</summary>
- public string Name { get; init; } = string.Empty;
+    /// <summary>Pipeline display name (mirrors <see cref="Pipeline.DisplayName"/>).</summary>
+    public string Name { get; init; } = string.Empty;
 
- /// <summary>Buffer config (opaque pass-through; shape owned by Herald.OSS).</summary>
- public JsonElement? Buffer { get; init; }
+    /// <summary>Buffer config (opaque pass-through; shape owned by Herald.OSS).</summary>
+    public JsonElement? Buffer { get; init; }
 
- /// <summary>Sink list (opaque pass-through; shape owned by Herald.OSS).</summary>
- public JsonElement? Sinks { get; init; }
+    /// <summary>Sink list (opaque pass-through; shape owned by Herald.OSS).</summary>
+    public JsonElement? Sinks { get; init; }
 
- /// <summary>Ordered NAME array. Index 0 = highest priority (priority 1 on the wire).</summary>
- public IReadOnlyList<string> Levels { get; init; } = Array.Empty<string>();
+    /// <summary>Ordered NAME array. Index 0 = highest priority (priority 1 on the wire).</summary>
+    public IReadOnlyList<string> Levels { get; init; } = Array.Empty<string>();
 
- /// <summary>Level NAME of the minimum-visible threshold; null = no floor.</summary>
- public string? MinimumLevel { get; init; }
+    /// <summary>Level NAME of the minimum-visible threshold; null = no floor.</summary>
+    public string? MinimumLevel { get; init; }
 
- /// <summary>
- /// LEGACY: level NAME of the flight-recorder threshold; null when not configured.
- /// Replaced by an entry in <see cref="Loggers"/> with kind
- /// <c>flightRecorder</c>. Accepted on read so existing on-disk bootstrap files
- /// from before the migration round-trip cleanly; <see cref="PipelineBootstrapNormalizer"/>
- /// hoists this into the canonical <see cref="Loggers"/> entry on first read, and
- /// the persister never writes it back. Marked <see cref="JsonIgnoreAttribute"/>
- /// with <see cref="JsonIgnoreCondition.WhenWritingDefault"/> so a normalized
- /// bootstrap with a null pointer emits zero legacy bytes.
- /// </summary>
- [JsonInclude]
- [JsonPropertyName("flightRecorder")]
- public string? LegacyFlightRecorder { get; init; }
+    /// <summary>
+    /// LEGACY: level NAME of the flight-recorder threshold; null when not configured.
+    /// Replaced by an entry in <see cref="Loggers"/> with kind
+    /// <c>flightRecorder</c>. Accepted on read so existing on-disk bootstrap files
+    /// from before the migration round-trip cleanly; <see cref="PipelineBootstrapNormalizer"/>
+    /// hoists this into the canonical <see cref="Loggers"/> entry on first read, and
+    /// the persister never writes it back. Marked <see cref="JsonIgnoreAttribute"/>
+    /// with <see cref="JsonIgnoreCondition.WhenWritingDefault"/> so a normalized
+    /// bootstrap with a null pointer emits zero legacy bytes.
+    /// </summary>
+    [JsonInclude]
+    [JsonPropertyName("flightRecorder")]
+    public string? LegacyFlightRecorder { get; init; }
 
- /// <summary>
- /// LEGACY: flight-recorder armed state. See <see cref="LegacyFlightRecorder"/>.
- /// </summary>
- [JsonInclude]
- [JsonPropertyName("flightRecorderEnabled")]
- public bool? LegacyFlightRecorderEnabled { get; init; }
+    /// <summary>
+    /// LEGACY: flight-recorder armed state. See <see cref="LegacyFlightRecorder"/>.
+    /// </summary>
+    [JsonInclude]
+    [JsonPropertyName("flightRecorderEnabled")]
+    public bool? LegacyFlightRecorderEnabled { get; init; }
 
- /// <summary>Ordered NAME array for the pipeline's categories.</summary>
- public IReadOnlyList<string> Categories { get; init; } = Array.Empty<string>();
+    /// <summary>Ordered NAME array for the pipeline's categories.</summary>
+    public IReadOnlyList<string> Categories { get; init; } = Array.Empty<string>();
 
- /// <summary>Ordered NAME array for the pipeline's enrichers.</summary>
- public IReadOnlyList<string> Enrichers { get; init; } = Array.Empty<string>();
+    /// <summary>Ordered NAME array for the pipeline's enrichers.</summary>
+    public IReadOnlyList<string> Enrichers { get; init; } = Array.Empty<string>();
 
- /// <summary>
- /// Ordered logger pipeline steps. Each entry is a polymorphic
- /// <see cref="LoggerEntry"/>; the <see cref="LoggerEntry.Kind"/> discriminates the
- /// shape. The pipeline applies these in array order; the
- /// project-pipeline-logger-uniqueness-rule pins each kind to at most one instance.
- /// </summary>
- public IReadOnlyList<LoggerEntry> Loggers { get; init; } = Array.Empty<LoggerEntry>();
+    /// <summary>
+    /// Ordered logger pipeline steps. Each entry is a polymorphic
+    /// <see cref="LoggerEntry"/>; the <see cref="LoggerEntry.Kind"/> discriminates the
+    /// shape. The pipeline applies these in array order; the
+    /// project-pipeline-logger-uniqueness-rule pins each kind to at most one instance.
+    /// </summary>
+    public IReadOnlyList<LoggerEntry> Loggers { get; init; } = Array.Empty<LoggerEntry>();
 }
 
 /// <summary>
@@ -188,54 +188,54 @@ internal sealed record PipelineBootstrap
 /// </remarks>
 internal static class LoggerKinds
 {
- /// <summary>The flight-recorder logger kind.</summary>
- public const string FlightRecorder = "flightRecorder";
+    /// <summary>The flight-recorder logger kind.</summary>
+    public const string FlightRecorder = "flightRecorder";
 
- /// <summary>
- /// The fan-out terminal step. Present in the bootstrap loggers array as a
- /// chain-view marker so the SPA renders the Fan-Out step (the chain renders
- /// only from <c>loggers[]</c>). It is NOT a wiring instruction — the real
- /// fan-out is structural: Core builds the SafeCompositeLogger from the sinks.
- /// Matches <c>PipelineStep.FanOut.Name</c>.
- /// </summary>
- public const string FanOut = "fanOut";
+    /// <summary>
+    /// The fan-out terminal step. Present in the bootstrap loggers array as a
+    /// chain-view marker so the SPA renders the Fan-Out step (the chain renders
+    /// only from <c>loggers[]</c>). It is NOT a wiring instruction — the real
+    /// fan-out is structural: Core builds the SafeCompositeLogger from the sinks.
+    /// Matches <c>PipelineStep.FanOut.Name</c>.
+    /// </summary>
+    public const string FanOut = "fanOut";
 
- /// <summary>
- /// The Level Filtering step. Strategy-implicit (always in the chain), so it does NOT
- /// appear as an operator-added "linked" logger — but a config-only loggers[] entry of
- /// this kind carries its operator-tunable config (sampling) via the generic
- /// logger-config seam. Matches <c>PipelineStep.Filtering.Name</c>.
- /// </summary>
- public const string Filtering = "filtering";
+    /// <summary>
+    /// The Level Filtering step. Strategy-implicit (always in the chain), so it does NOT
+    /// appear as an operator-added "linked" logger — but a config-only loggers[] entry of
+    /// this kind carries its operator-tunable config (sampling) via the generic
+    /// logger-config seam. Matches <c>PipelineStep.Filtering.Name</c>.
+    /// </summary>
+    public const string Filtering = "filtering";
 
- /// <summary>
- /// The async-queue step. Operator-tunable config (queue capacity + drop strategy)
- /// rides a loggers[] config bag and applies via <c>QuickLogBuilder.WithAsyncLogging</c>.
- /// Matches <c>PipelineStep.Async.Name</c>.
- /// </summary>
- public const string Async = "async";
+    /// <summary>
+    /// The async-queue step. Operator-tunable config (queue capacity + drop strategy)
+    /// rides a loggers[] config bag and applies via <c>QuickLogBuilder.WithAsyncLogging</c>.
+    /// Matches <c>PipelineStep.Async.Name</c>.
+    /// </summary>
+    public const string Async = "async";
 
- /// <summary>
- /// The batching step. Operator-tunable config (max batch size + max delay) rides a
- /// loggers[] config bag and applies via <c>QuickLogBuilder.WithBatching</c>. Matches
- /// <c>PipelineStep.Batching.Name</c>.
- /// </summary>
- public const string Batching = "batching";
+    /// <summary>
+    /// The batching step. Operator-tunable config (max batch size + max delay) rides a
+    /// loggers[] config bag and applies via <c>QuickLogBuilder.WithBatching</c>. Matches
+    /// <c>PipelineStep.Batching.Name</c>.
+    /// </summary>
+    public const string Batching = "batching";
 
- /// <summary>
- /// The template-rendering step. Its only knob is the deferred-rendering toggle, which
- /// applies via <c>QuickLogBuilder.WithDeferredRendering</c>. Matches
- /// <c>PipelineStep.Rendering.Name</c>.
- /// </summary>
- public const string Rendering = "rendering";
+    /// <summary>
+    /// The template-rendering step. Its only knob is the deferred-rendering toggle, which
+    /// applies via <c>QuickLogBuilder.WithDeferredRendering</c>. Matches
+    /// <c>PipelineStep.Rendering.Name</c>.
+    /// </summary>
+    public const string Rendering = "rendering";
 
- /// <summary>
- /// The "Reshape Each Event" step. Its operator-tunable config (a list of redaction
- /// rules) rides a loggers[] config bag and applies via
- /// <c>QuickLogBuilder.WithCompiledRedaction</c> — the Community-tier event-processor
- /// seam. Matches <c>PipelineStep.EventProcessing.Name</c>.
- /// </summary>
- public const string EventProcessing = "eventProcessing";
+    /// <summary>
+    /// The "Reshape Each Event" step. Its operator-tunable config (a list of redaction
+    /// rules) rides a loggers[] config bag and applies via
+    /// <c>QuickLogBuilder.WithCompiledRedaction</c> — the Community-tier event-processor
+    /// seam. Matches <c>PipelineStep.EventProcessing.Name</c>.
+    /// </summary>
+    public const string EventProcessing = "eventProcessing";
 }
 
 /// <summary>
@@ -248,57 +248,57 @@ internal static class LoggerKinds
 /// </summary>
 internal sealed record LoggerEntry
 {
- /// <summary>Discriminator. See <see cref="LoggerKinds"/> for the stable values.</summary>
- public string Kind { get; init; } = string.Empty;
+    /// <summary>Discriminator. See <see cref="LoggerKinds"/> for the stable values.</summary>
+    public string Kind { get; init; } = string.Empty;
 
- /// <summary>
- /// Operator-friendly identifier for the logger instance. Distinct from
- /// <see cref="Kind"/> so two-of-the-same-kind cases (hypothetical; the uniqueness
- /// rule forbids today) could coexist with stable per-instance ids.
- /// </summary>
- public string Name { get; init; } = string.Empty;
+    /// <summary>
+    /// Operator-friendly identifier for the logger instance. Distinct from
+    /// <see cref="Kind"/> so two-of-the-same-kind cases (hypothetical; the uniqueness
+    /// rule forbids today) could coexist with stable per-instance ids.
+    /// </summary>
+    public string Name { get; init; } = string.Empty;
 
- /// <summary>
- /// FlightRecorder only: the level NAME below which events get buffered. Resolved
- /// against the bootstrap's <see cref="PipelineBootstrap.Levels"/> at hydration. Null
- /// when the logger is not a flight-recorder kind, or when the operator hasn't picked
- /// a threshold (the hydrator falls back to the pipeline minimum).
- /// </summary>
- public string? MinimumLevel { get; init; }
+    /// <summary>
+    /// FlightRecorder only: the level NAME below which events get buffered. Resolved
+    /// against the bootstrap's <see cref="PipelineBootstrap.Levels"/> at hydration. Null
+    /// when the logger is not a flight-recorder kind, or when the operator hasn't picked
+    /// a threshold (the hydrator falls back to the pipeline minimum).
+    /// </summary>
+    public string? MinimumLevel { get; init; }
 
- /// <summary>
- /// FlightRecorder only: ring-buffer capacity. Defaults to
- /// <c>FlightRecorderCommunityShape.BufferSize</c> (200) when the operator hasn't
- /// customised. Values outside that lock require Pro edition — the configurability
- /// gate runs Core-side; the FakeServer round-trips whatever the bootstrap carries.
- /// </summary>
- public int? BufferSize { get; init; }
+    /// <summary>
+    /// FlightRecorder only: ring-buffer capacity. Defaults to
+    /// <c>FlightRecorderCommunityShape.BufferSize</c> (200) when the operator hasn't
+    /// customised. Values outside that lock require Pro edition — the configurability
+    /// gate runs Core-side; the FakeServer round-trips whatever the bootstrap carries.
+    /// </summary>
+    public int? BufferSize { get; init; }
 
- /// <summary>
- /// FlightRecorder only: the level NAME at-or-above which the buffer drains to the
- /// inner pipeline. Defaults to <c>"Error"</c> when null. Customising away from
- /// <c>"Error"</c> requires Pro edition (same gate as <see cref="BufferSize"/>).
- /// </summary>
- public string? TriggerLevel { get; init; }
+    /// <summary>
+    /// FlightRecorder only: the level NAME at-or-above which the buffer drains to the
+    /// inner pipeline. Defaults to <c>"Error"</c> when null. Customising away from
+    /// <c>"Error"</c> requires Pro edition (same gate as <see cref="BufferSize"/>).
+    /// </summary>
+    public string? TriggerLevel { get; init; }
 
- /// <summary>
- /// FlightRecorder only: armed state. Per the memory note the SPA gates the
- /// FR-button visibility on the entry's PRESENCE — when this field is false the
- /// button still shows but its toggle is off, preserving the operator's level pick
- /// across disarm/re-arm cycles. Toggling the button to off mutates this flag
- /// in-place rather than deleting the entry; deleting the entry removes the
- /// FlightRecorder from the pipeline entirely (button hidden).
- /// </summary>
- public bool Enabled { get; init; }
+    /// <summary>
+    /// FlightRecorder only: armed state. Per the memory note the SPA gates the
+    /// FR-button visibility on the entry's PRESENCE — when this field is false the
+    /// button still shows but its toggle is off, preserving the operator's level pick
+    /// across disarm/re-arm cycles. Toggling the button to off mutates this flag
+    /// in-place rather than deleting the entry; deleting the entry removes the
+    /// FlightRecorder from the pipeline entirely (button hidden).
+    /// </summary>
+    public bool Enabled { get; init; }
 
- /// <summary>
- /// Opaque per-logger configuration bag. The generic logger-config endpoint
- /// (<c>PUT /loggers/{kind}/config</c>) writes a kind-specific JSON object here;
- /// <see cref="Demo.PipelineBootstrapToBuilder"/> reads it at build time and calls the
- /// matching QuickLogBuilder method. First consumer: the <c>filtering</c> step's
- /// sampling config (<c>{ "enableSampling": true, "sampleRate": 10 }</c>). The shape is
- /// owned by each logger kind, not by this record - this is the generic config seam
- /// the per-logger-config plan (the broader #2) builds on.
- /// </summary>
- public JsonElement? Config { get; init; }
+    /// <summary>
+    /// Opaque per-logger configuration bag. The generic logger-config endpoint
+    /// (<c>PUT /loggers/{kind}/config</c>) writes a kind-specific JSON object here;
+    /// <see cref="Demo.PipelineBootstrapToBuilder"/> reads it at build time and calls the
+    /// matching QuickLogBuilder method. First consumer: the <c>filtering</c> step's
+    /// sampling config (<c>{ "enableSampling": true, "sampleRate": 10 }</c>). The shape is
+    /// owned by each logger kind, not by this record - this is the generic config seam
+    /// the per-logger-config plan (the broader #2) builds on.
+    /// </summary>
+    public JsonElement? Config { get; init; }
 }

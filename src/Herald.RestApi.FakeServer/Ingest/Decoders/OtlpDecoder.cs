@@ -23,126 +23,126 @@ namespace Herald.RestApi.FakeServer.Ingest.Decoders;
 /// </remarks>
 internal sealed class OtlpDecoder : ILogFormatDecoder
 {
- public IngestFormat Format => IngestFormat.Otlp;
+    public IngestFormat Format => IngestFormat.Otlp;
 
- public bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events)
- {
- events = DecodeSupport.None;
- using var doc = JsonDocument.Parse(line);
- var root = doc.RootElement;
- if (root.ValueKind != JsonValueKind.Object
- || !root.TryGetProperty("resourceLogs", out var resourceLogs)
- || resourceLogs.ValueKind != JsonValueKind.Array)
- {
- return false;
- }
+    public bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events)
+    {
+        events = DecodeSupport.None;
+        using var doc = JsonDocument.Parse(line);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("resourceLogs", out var resourceLogs)
+            || resourceLogs.ValueKind != JsonValueKind.Array)
+        {
+            return false;
+        }
 
- var decoded = new List<LogEvent>();
- // Walk resourceLogs[] -> scopeLogs[] -> logRecords[]. Each level is an
- // array; a missing/empty inner array just contributes nothing.
- foreach (var resourceLog in resourceLogs.EnumerateArray())
- {
- foreach (var scopeLog in EnumerateArray(resourceLog, "scopeLogs"))
- {
- foreach (var record in EnumerateArray(scopeLog, "logRecords"))
- {
- if (TryDecodeRecord(record, context, out var ev))
- {
- decoded.Add(ev);
- }
- }
- }
- }
+        var decoded = new List<LogEvent>();
+        // Walk resourceLogs[] -> scopeLogs[] -> logRecords[]. Each level is an
+        // array; a missing/empty inner array just contributes nothing.
+        foreach (var resourceLog in resourceLogs.EnumerateArray())
+        {
+            foreach (var scopeLog in EnumerateArray(resourceLog, "scopeLogs"))
+            {
+                foreach (var record in EnumerateArray(scopeLog, "logRecords"))
+                {
+                    if (TryDecodeRecord(record, context, out var ev))
+                    {
+                        decoded.Add(ev);
+                    }
+                }
+            }
+        }
 
- // A well-formed envelope with zero records is still a successful decode.
- events = decoded.Count == 0 ? DecodeSupport.None : decoded;
- return true;
- }
+        // A well-formed envelope with zero records is still a successful decode.
+        events = decoded.Count == 0 ? DecodeSupport.None : decoded;
+        return true;
+    }
 
- // Decodes one logRecord. Returns false (skip just this record) when the
- // body is missing or the severity cannot resolve even to the current min.
- private static bool TryDecodeRecord(JsonElement record, DecodeContext context, out LogEvent ev)
- {
- ev = default!;
+    // Decodes one logRecord. Returns false (skip just this record) when the
+    // body is missing or the severity cannot resolve even to the current min.
+    private static bool TryDecodeRecord(JsonElement record, DecodeContext context, out LogEvent ev)
+    {
+        ev = default!;
 
- var level = ResolveSeverity(record, context);
- if (level is null) return false;
+        var level = ResolveSeverity(record, context);
+        if (level is null) return false;
 
- var message = ReadBodyString(record);
- var timestamp = DecodeSupport.ParseUnixNanosOrNow(DecodeSupport.ReadString(record, "timeUnixNano"));
- var properties = ReadAttributes(record);
+        var message = ReadBodyString(record);
+        var timestamp = DecodeSupport.ParseUnixNanosOrNow(DecodeSupport.ReadString(record, "timeUnixNano"));
+        var properties = ReadAttributes(record);
 
- ev = DecodeSupport.BuildEvent(
- timestamp, level, category: null, messageTemplate: message, message, properties);
- return true;
- }
+        ev = DecodeSupport.BuildEvent(
+            timestamp, level, category: null, messageTemplate: message, message, properties);
+        return true;
+    }
 
- // severityNumber: 0/unspecified or out-of-band -> current min; otherwise the
- // mapped Herald level. Falls back to current min if the registry can't
- // resolve the mapped key either.
- private static LogLevel? ResolveSeverity(JsonElement record, DecodeContext context)
- {
- var number = DecodeSupport.ReadInt(record, "severityNumber") ?? 0;
- var key = LevelVocabulary.ResolveOtlpSeverityNumber(number);
- return key is null ? context.ResolveCurrentMinimum() : context.ResolveLevel(key);
- }
+    // severityNumber: 0/unspecified or out-of-band -> current min; otherwise the
+    // mapped Herald level. Falls back to current min if the registry can't
+    // resolve the mapped key either.
+    private static LogLevel? ResolveSeverity(JsonElement record, DecodeContext context)
+    {
+        var number = DecodeSupport.ReadInt(record, "severityNumber") ?? 0;
+        var key = LevelVocabulary.ResolveOtlpSeverityNumber(number);
+        return key is null ? context.ResolveCurrentMinimum() : context.ResolveLevel(key);
+    }
 
- // body is {"stringValue": "..."}; OTLP also allows other value kinds but the
- // logs spec renders text bodies as stringValue, which is what we surface.
- private static string ReadBodyString(JsonElement record)
- {
- if (record.TryGetProperty("body", out var body) && body.ValueKind == JsonValueKind.Object)
- {
- return DecodeSupport.ReadString(body, "stringValue") ?? "";
- }
- return "";
- }
+    // body is {"stringValue": "..."}; OTLP also allows other value kinds but the
+    // logs spec renders text bodies as stringValue, which is what we surface.
+    private static string ReadBodyString(JsonElement record)
+    {
+        if (record.TryGetProperty("body", out var body) && body.ValueKind == JsonValueKind.Object)
+        {
+            return DecodeSupport.ReadString(body, "stringValue") ?? "";
+        }
+        return "";
+    }
 
- // attributes is [{"key":k,"value":{<typed>}}, ...]; flatten each to a
- // property keyed by k with the unwrapped typed scalar.
- private static IReadOnlyList<LogProperty> ReadAttributes(JsonElement record)
- {
- if (!record.TryGetProperty("attributes", out var attrs) || attrs.ValueKind != JsonValueKind.Array)
- {
- return LogEvent.EmptyProperties;
- }
- var list = new List<LogProperty>();
- foreach (var attr in attrs.EnumerateArray())
- {
- var key = DecodeSupport.ReadString(attr, "key");
- if (string.IsNullOrEmpty(key)) continue;
- if (attr.TryGetProperty("value", out var value))
- {
- list.Add(new LogProperty(key, UnwrapTypedValue(value)));
- }
- }
- return list.Count == 0 ? LogEvent.EmptyProperties : list;
- }
+    // attributes is [{"key":k,"value":{<typed>}}, ...]; flatten each to a
+    // property keyed by k with the unwrapped typed scalar.
+    private static IReadOnlyList<LogProperty> ReadAttributes(JsonElement record)
+    {
+        if (!record.TryGetProperty("attributes", out var attrs) || attrs.ValueKind != JsonValueKind.Array)
+        {
+            return LogEvent.EmptyProperties;
+        }
+        var list = new List<LogProperty>();
+        foreach (var attr in attrs.EnumerateArray())
+        {
+            var key = DecodeSupport.ReadString(attr, "key");
+            if (string.IsNullOrEmpty(key)) continue;
+            if (attr.TryGetProperty("value", out var value))
+            {
+                list.Add(new LogProperty(key, UnwrapTypedValue(value)));
+            }
+        }
+        return list.Count == 0 ? LogEvent.EmptyProperties : list;
+    }
 
- // OTLP wraps a value as {"stringValue":...} | {"intValue":...} |
- // {"boolValue":...} | {"doubleValue":...}. Read the first present wrapper.
- private static object? UnwrapTypedValue(JsonElement value)
- {
- if (value.ValueKind != JsonValueKind.Object) return DecodeSupport.ReadScalar(value);
- foreach (var name in TypedValueKeys)
- {
- if (value.TryGetProperty(name, out var inner))
- {
- return DecodeSupport.ReadScalar(inner);
- }
- }
- return value.GetRawText();
- }
+    // OTLP wraps a value as {"stringValue":...} | {"intValue":...} |
+    // {"boolValue":...} | {"doubleValue":...}. Read the first present wrapper.
+    private static object? UnwrapTypedValue(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object) return DecodeSupport.ReadScalar(value);
+        foreach (var name in TypedValueKeys)
+        {
+            if (value.TryGetProperty(name, out var inner))
+            {
+                return DecodeSupport.ReadScalar(inner);
+            }
+        }
+        return value.GetRawText();
+    }
 
- private static readonly string[] TypedValueKeys =
- { "stringValue", "intValue", "doubleValue", "boolValue" };
+    private static readonly string[] TypedValueKeys =
+        { "stringValue", "intValue", "doubleValue", "boolValue" };
 
- private static IEnumerable<JsonElement> EnumerateArray(JsonElement obj, string name)
- {
- if (obj.ValueKind == JsonValueKind.Object
- && obj.TryGetProperty(name, out var arr) && arr.ValueKind == JsonValueKind.Array)
- {
- foreach (var e in arr.EnumerateArray()) yield return e;
- }
- }
+    private static IEnumerable<JsonElement> EnumerateArray(JsonElement obj, string name)
+    {
+        if (obj.ValueKind == JsonValueKind.Object
+            && obj.TryGetProperty(name, out var arr) && arr.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var e in arr.EnumerateArray()) yield return e;
+        }
+    }
 }

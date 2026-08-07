@@ -21,35 +21,35 @@ namespace Herald.RestApi.FakeServer.Ingest.Decoders;
 /// </remarks>
 internal sealed class DatadogDecoder : ILogFormatDecoder
 {
- public IngestFormat Format => IngestFormat.Datadog;
+    public IngestFormat Format => IngestFormat.Datadog;
 
- public bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events)
- {
- events = DecodeSupport.None;
- using var doc = JsonDocument.Parse(line);
- var root = doc.RootElement;
- if (root.ValueKind != JsonValueKind.Object) return false;
+    public bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events)
+    {
+        events = DecodeSupport.None;
+        using var doc = JsonDocument.Parse(line);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object) return false;
 
- var key = LevelVocabulary.ResolveStatusWord(DecodeSupport.ReadString(root, "status"));
- if (context.ResolveLevel(key) is not { } level) return false;
+        var key = LevelVocabulary.ResolveStatusWord(DecodeSupport.ReadString(root, "status"));
+        if (context.ResolveLevel(key) is not { } level) return false;
 
- var message = DecodeSupport.ReadString(root, "message") ?? "";
- var timestamp = DecodeSupport.ParseIsoOrNow(DecodeSupport.ReadString(root, "timestamp"));
+        var message = DecodeSupport.ReadString(root, "message") ?? "";
+        var timestamp = DecodeSupport.ParseIsoOrNow(DecodeSupport.ReadString(root, "timestamp"));
 
- var properties = ReadUserProperties(root);
- events = DecodeSupport.Single(
- DecodeSupport.BuildEvent(timestamp, level, category: null, messageTemplate: message, message, properties));
- return true;
- }
+        var properties = ReadUserProperties(root);
+        events = DecodeSupport.Single(
+            DecodeSupport.BuildEvent(timestamp, level, category: null, messageTemplate: message, message, properties));
+        return true;
+    }
 
- // usr is a nested reserved object ({"id":42}); hoist usr.id as a property.
- private static IReadOnlyList<LogProperty> ReadUserProperties(JsonElement root)
- {
- if (!root.TryGetProperty("usr", out var usr) || usr.ValueKind != JsonValueKind.Object
- || !usr.TryGetProperty("id", out var id))
- {
- return LogEvent.EmptyProperties;
- }
- return new[] { new LogProperty("usr.id", DecodeSupport.ReadScalar(id)) };
- }
+    // usr is a nested reserved object ({"id":42}); hoist usr.id as a property.
+    private static IReadOnlyList<LogProperty> ReadUserProperties(JsonElement root)
+    {
+        if (!root.TryGetProperty("usr", out var usr) || usr.ValueKind != JsonValueKind.Object
+            || !usr.TryGetProperty("id", out var id))
+        {
+            return LogEvent.EmptyProperties;
+        }
+        return new[] { new LogProperty("usr.id", DecodeSupport.ReadScalar(id)) };
+    }
 }

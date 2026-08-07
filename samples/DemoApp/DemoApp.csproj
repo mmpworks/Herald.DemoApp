@@ -21,7 +21,7 @@
       Pre-1.0 while the Community feature surface stabilizes. Bumped on Steve's
       go-ahead per the version-bump rule.
     -->
-    <Version>0.12.10</Version>
+    <Version>0.13.0</Version>
 
     <Description>Herald DemoApp — the five-minute getting-started experience for Herald.OSS. Install as a global tool, run it, open the printed localhost URL, and watch a real Herald.OSS pipeline process live log events. Program the pipeline (levels, min-level, flight recorder, enrichers, sinks) from the embedded Live Viewer SPA. Community tier.</Description>
     <Authors>Steven Muchow</Authors>
@@ -103,7 +103,7 @@
   </Target>
 
   <!--
-    clean-package scrub. The tool packer bundles the publish output
+    2026-06-03 (Max): clean-package scrub. The tool packer bundles the publish output
     verbatim, so any forbidden artifact that rode in transitively (from a referenced
     project in a SIBLING repo whose Directory.Build.props this repo cannot set) must be
     removed from the publish directory BEFORE the packer collects files.

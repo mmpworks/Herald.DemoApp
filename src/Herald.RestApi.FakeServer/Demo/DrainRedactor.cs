@@ -39,27 +39,27 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal sealed class DrainRedactor
 {
- private readonly CompiledRedactionProcessor _processor;
+    private readonly CompiledRedactionProcessor _processor;
 
- private DrainRedactor(CompiledRedactionProcessor processor) => _processor = processor;
+    private DrainRedactor(CompiledRedactionProcessor processor) => _processor = processor;
 
- /// <summary>
- /// Wraps a processor, or returns null when there is nothing to redact. A null
- /// <see cref="DrainRedactor"/> is the dormant case — the drain skips the redaction
- /// step entirely, no allocation, no per-event cost.
- /// </summary>
- public static DrainRedactor? From(CompiledRedactionProcessor? processor) =>
- processor is null ? null : new DrainRedactor(processor);
+    /// <summary>
+    /// Wraps a processor, or returns null when there is nothing to redact. A null
+    /// <see cref="DrainRedactor"/> is the dormant case — the drain skips the redaction
+    /// step entirely, no allocation, no per-event cost.
+    /// </summary>
+    public static DrainRedactor? From(CompiledRedactionProcessor? processor) =>
+        processor is null ? null : new DrainRedactor(processor);
 
- /// <summary>
- /// Applies the configured redaction to a prebuilt event. Returns the redacted event,
- /// the original unchanged when no rule matched, or null when a rule dropped the event.
- /// A null <paramref name="redactor"/> folds to a pass-through so the drain's call site
- /// stays branch-light.
- /// </summary>
- public static LogEvent? Apply(LogEvent logEvent, DrainRedactor? redactor)
- {
- ArgumentNullException.ThrowIfNull(logEvent);
- return redactor is null ? logEvent : redactor._processor.Process(logEvent);
- }
+    /// <summary>
+    /// Applies the configured redaction to a prebuilt event. Returns the redacted event,
+    /// the original unchanged when no rule matched, or null when a rule dropped the event.
+    /// A null <paramref name="redactor"/> folds to a pass-through so the drain's call site
+    /// stays branch-light.
+    /// </summary>
+    public static LogEvent? Apply(LogEvent logEvent, DrainRedactor? redactor)
+    {
+        ArgumentNullException.ThrowIfNull(logEvent);
+        return redactor is null ? logEvent : redactor._processor.Process(logEvent);
+    }
 }

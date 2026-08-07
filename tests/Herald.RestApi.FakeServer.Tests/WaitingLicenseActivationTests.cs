@@ -25,71 +25,71 @@ namespace Herald.RestApi.FakeServer.Tests;
 /// </remarks>
 public sealed class WaitingLicenseActivationTests
 {
- [Fact]
- public async Task Stub_is_wired_against_the_contracts_seam()
- {
- // The OSS host must resolve ILicenseActivation to the waiting stub — not the engine
- // service (which is no longer referenced). If the DI ever rebinds this to something
- // that drags the engine back in, this fails.
- await using var factory = new FakeServerFactory();
+    [Fact]
+    public async Task Stub_is_wired_against_the_contracts_seam()
+    {
+        // The OSS host must resolve ILicenseActivation to the waiting stub — not the engine
+        // service (which is no longer referenced). If the DI ever rebinds this to something
+        // that drags the engine back in, this fails.
+        await using var factory = new FakeServerFactory();
 
- var activation = factory.Services.GetRequiredService<ILicenseActivation>();
+        var activation = factory.Services.GetRequiredService<ILicenseActivation>();
 
- activation.Should().BeOfType<WaitingLicenseActivation>(
- "the OSS host ships the no-verifier stub, not the engine activation service");
- }
+        activation.Should().BeOfType<WaitingLicenseActivation>(
+            "the OSS host ships the no-verifier stub, not the engine activation service");
+    }
 
- [Fact]
- public void Stub_never_activates_and_holds_no_active_license()
- {
- var stub = new WaitingLicenseActivation();
+    [Fact]
+    public void Stub_never_activates_and_holds_no_active_license()
+    {
+        var stub = new WaitingLicenseActivation();
 
- stub.ActiveLicense.Should().BeNull("the OSS host has no verifier, so it never activates");
+        stub.ActiveLicense.Should().BeNull("the OSS host has no verifier, so it never activates");
 
- var outcome = stub.Activate("any-token-at-all");
+        var outcome = stub.Activate("any-token-at-all");
 
- outcome.IsActivated.Should().BeFalse();
- outcome.License.Should().BeNull();
- outcome.ErrorCode.Should().Be(ActivationOutcome.NotConfiguredCode);
- outcome.Message.Should().NotBeNullOrWhiteSpace();
- }
+        outcome.IsActivated.Should().BeFalse();
+        outcome.License.Should().BeNull();
+        outcome.ErrorCode.Should().Be(ActivationOutcome.NotConfiguredCode);
+        outcome.Message.Should().NotBeNullOrWhiteSpace();
+    }
 
- [Fact]
- public async Task Activate_endpoint_returns_clean_400_NotConfigured_for_any_token()
- {
- // The honest Community default: posting a token to an OSS host that cannot verify
- // anything returns a classified 400 — never a 500, never a stack trace. This is the
- // observable behavior a paid-edition unconfigured engine also produces, so the SPA's
- // activation flow is satisfied identically whether or not a verifier is present.
- await using var factory = new FakeServerFactory();
- var client = factory.NewClient();
+    [Fact]
+    public async Task Activate_endpoint_returns_clean_400_NotConfigured_for_any_token()
+    {
+        // The honest Community default: posting a token to an OSS host that cannot verify
+        // anything returns a classified 400 — never a 500, never a stack trace. This is the
+        // observable behavior a paid-edition unconfigured engine also produces, so the SPA's
+        // activation flow is satisfied identically whether or not a verifier is present.
+        await using var factory = new FakeServerFactory();
+        var client = factory.NewClient();
 
- var response = await client.PostAsJsonAsync(
- "/api/system/license/activate",
- new { token = "this-is-not-a-real-token" });
+        var response = await client.PostAsJsonAsync(
+            "/api/system/license/activate",
+            new { token = "this-is-not-a-real-token" });
 
- response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
- var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
- problem.GetProperty("status").GetInt32().Should().Be(400);
- problem.GetProperty("licensingErrorCode").GetString()
- .Should().Be(ActivationOutcome.NotConfiguredCode);
- problem.GetProperty("detail").GetString()
- .Should().NotBeNullOrWhiteSpace("the operator gets an actionable waiting-state message");
- }
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        problem.GetProperty("status").GetInt32().Should().Be(400);
+        problem.GetProperty("licensingErrorCode").GetString()
+            .Should().Be(ActivationOutcome.NotConfiguredCode);
+        problem.GetProperty("detail").GetString()
+            .Should().NotBeNullOrWhiteSpace("the operator gets an actionable waiting-state message");
+    }
 
- [Fact]
- public async Task Activate_endpoint_with_empty_token_still_returns_400_not_500()
- {
- // Defensive: an empty token must not throw. The stub classifies it the same waiting
- // way (it can verify nothing regardless), so the endpoint stays a clean 400.
- await using var factory = new FakeServerFactory();
- var client = factory.NewClient();
+    [Fact]
+    public async Task Activate_endpoint_with_empty_token_still_returns_400_not_500()
+    {
+        // Defensive: an empty token must not throw. The stub classifies it the same waiting
+        // way (it can verify nothing regardless), so the endpoint stays a clean 400.
+        await using var factory = new FakeServerFactory();
+        var client = factory.NewClient();
 
- var response = await client.PostAsJsonAsync(
- "/api/system/license/activate",
- new { token = "" });
+        var response = await client.PostAsJsonAsync(
+            "/api/system/license/activate",
+            new { token = "" });
 
- response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
- }
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
 }

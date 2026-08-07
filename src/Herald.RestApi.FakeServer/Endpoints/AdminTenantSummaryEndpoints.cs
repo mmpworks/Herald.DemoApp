@@ -31,11 +31,11 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// <b>Composition sources</b> (all pre-existing, no new architecture):
 /// </para>
 /// <list type="bullet">
-/// <item><description><c>id / name</c> — <see cref="InMemoryTenantStore.Snapshot"/> (the narrow tenant record).</description></item>
-/// <item><description><c>pipeline</c> — the tenant's first pipeline via <see cref="InMemoryTenantStore.SnapshotPipelines"/> (id / name / status).</description></item>
-/// <item><description><c>sinks[]</c> — the pipeline's bootstrap <c>sinks[]</c> projected through <see cref="BootstrapSinkCodec.ToInstances"/>, the ONE codec the seed + GET /sinks already use.</description></item>
-/// <item><description><c>health</c> — <see cref="LivePipelineHost.HealthSnapshotFor(string)"/>, the same per-tenant snapshot the health endpoint reads.</description></item>
-/// <item><description><c>edition / demoMode</c> — <see cref="EditionCapabilityState.Current"/>'s edition label (Community at boot, the activated edition after a license activation) and the live demo-mode answer <see cref="IDemoModeTagSource.Current"/> exposes (host demo-mode OR an activated demo-watermark license). Same source the drain stamps with.</description></item>
+///   <item><description><c>id / name</c> — <see cref="InMemoryTenantStore.Snapshot"/> (the narrow tenant record).</description></item>
+///   <item><description><c>pipeline</c> — the tenant's first pipeline via <see cref="InMemoryTenantStore.SnapshotPipelines"/> (id / name / status).</description></item>
+///   <item><description><c>sinks[]</c> — the pipeline's bootstrap <c>sinks[]</c> projected through <see cref="BootstrapSinkCodec.ToInstances"/>, the ONE codec the seed + GET /sinks already use.</description></item>
+///   <item><description><c>health</c> — <see cref="LivePipelineHost.HealthSnapshotFor(string)"/>, the same per-tenant snapshot the health endpoint reads.</description></item>
+///   <item><description><c>edition / demoMode</c> — <see cref="EditionCapabilityState.Current"/>'s edition label (Community at boot, the activated edition after a license activation) and the live demo-mode answer <see cref="IDemoModeTagSource.Current"/> exposes (host demo-mode OR an activated demo-watermark license). Same source the drain stamps with.</description></item>
 /// </list>
 /// <para>
 /// <b>live flag.</b> Each summary carries whether the tenant currently has a live
@@ -48,114 +48,114 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </remarks>
 internal static class AdminTenantSummaryEndpoints
 {
- internal static IEndpointRouteBuilder MapAdminTenantSummaryEndpoints(this IEndpointRouteBuilder app)
- {
- app.MapGet("/api/admin/tenants", (
- InMemoryTenantStore tenants,
- LivePipelineHost host,
- SinkCatalog catalog,
- EditionCapabilityState edition,
- IDemoModeTagSource demoTagSource,
- JsonSerializerOptions jsonOptions) =>
- {
- // Resolve edition + demo-mode ONCE — process-wide state, identical for every
- // tenant in this single-license fake. Reading through the holder means an
- // activation flips every tenant's edition to the activated label without a
- // restart. The demo flag is the live answer the drain reads, so an activated
- // demo token flips it without a restart either.
- var editionLabel = edition.Current.Edition;
- var demoMode = demoTagSource.Current.IsActive;
+    internal static IEndpointRouteBuilder MapAdminTenantSummaryEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/admin/tenants", (
+            InMemoryTenantStore tenants,
+            LivePipelineHost host,
+            SinkCatalog catalog,
+            EditionCapabilityState edition,
+            IDemoModeTagSource demoTagSource,
+            JsonSerializerOptions jsonOptions) =>
+        {
+            // Resolve edition + demo-mode ONCE — process-wide state, identical for every
+            // tenant in this single-license fake. Reading through the holder means an
+            // activation flips every tenant's edition to the activated label without a
+            // restart. The demo flag is the live answer the drain reads, so an activated
+            // demo token flips it without a restart either.
+            var editionLabel = edition.Current.Edition;
+            var demoMode = demoTagSource.Current.IsActive;
 
- // LiveTenants is normalized; the store's tenant ids are raw. Build a set so the
- // per-tenant live? lookup is a normalized-key membership test.
- var live = new HashSet<string>(
- host.LiveTenants.Select(MMP.Herald.Quick.HeraldTenant.Normalize),
- StringComparer.OrdinalIgnoreCase);
+            // LiveTenants is normalized; the store's tenant ids are raw. Build a set so the
+            // per-tenant live? lookup is a normalized-key membership test.
+            var live = new HashSet<string>(
+                host.LiveTenants.Select(MMP.Herald.Quick.HeraldTenant.Normalize),
+                StringComparer.OrdinalIgnoreCase);
 
- var summaries = tenants.Snapshot()
- .Select(t => BuildSummary(t, tenants, host, catalog, jsonOptions, live, editionLabel, demoMode))
- .ToArray();
+            var summaries = tenants.Snapshot()
+                .Select(t => BuildSummary(t, tenants, host, catalog, jsonOptions, live, editionLabel, demoMode))
+                .ToArray();
 
- return Results.Ok(new AdminTenantSummaryList(summaries));
- }).WithTags("AdminTenants");
+            return Results.Ok(new AdminTenantSummaryList(summaries));
+        }).WithTags("AdminTenants");
 
- return app;
- }
+        return app;
+    }
 
- // Composes one tenant's rich summary from the narrow record + the runtime surfaces.
- // Kept as a static helper so the endpoint body stays a single read and the join is
- // testable in isolation if a future test wants it.
- private static AdminTenantSummary BuildSummary(
- Tenant tenant,
- InMemoryTenantStore tenants,
- LivePipelineHost host,
- SinkCatalog catalog,
- JsonSerializerOptions jsonOptions,
- HashSet<string> live,
- string edition,
- bool demoMode)
- {
- var normalizedId = MMP.Herald.Quick.HeraldTenant.Normalize(tenant.Id.Value);
- var isLive = live.Contains(normalizedId);
+    // Composes one tenant's rich summary from the narrow record + the runtime surfaces.
+    // Kept as a static helper so the endpoint body stays a single read and the join is
+    // testable in isolation if a future test wants it.
+    private static AdminTenantSummary BuildSummary(
+        Tenant tenant,
+        InMemoryTenantStore tenants,
+        LivePipelineHost host,
+        SinkCatalog catalog,
+        JsonSerializerOptions jsonOptions,
+        HashSet<string> live,
+        string edition,
+        bool demoMode)
+    {
+        var normalizedId = MMP.Herald.Quick.HeraldTenant.Normalize(tenant.Id.Value);
+        var isLive = live.Contains(normalizedId);
 
- // The DemoApp model is one pipeline per tenant; take the first (lowest-id) pipeline
- // as the tenant's pipeline. A tenant with no pipeline (mid-create) carries null.
- var pipeline = tenants.SnapshotPipelines(tenant.Id).FirstOrDefault();
- var pipelineSummary = pipeline is null
- ? null
- : new AdminPipelineSummary(
- Id: pipeline.Id.Value,
- Name: pipeline.DisplayName,
- Status: pipeline.Status.ToString());
+        // The DemoApp model is one pipeline per tenant; take the first (lowest-id) pipeline
+        // as the tenant's pipeline. A tenant with no pipeline (mid-create) carries null.
+        var pipeline = tenants.SnapshotPipelines(tenant.Id).FirstOrDefault();
+        var pipelineSummary = pipeline is null
+            ? null
+            : new AdminPipelineSummary(
+                Id: pipeline.Id.Value,
+                Name: pipeline.DisplayName,
+                Status: pipeline.Status.ToString());
 
- var sinks = ProjectSinks(pipeline, catalog, jsonOptions);
- var health = ProjectHealth(host.HealthSnapshotFor(tenant.Id.Value));
+        var sinks = ProjectSinks(pipeline, catalog, jsonOptions);
+        var health = ProjectHealth(host.HealthSnapshotFor(tenant.Id.Value));
 
- return new AdminTenantSummary(
- Id: tenant.Id.Value,
- Name: tenant.DisplayName,
- Edition: edition,
- DemoMode: demoMode,
- Live: isLive,
- Pipeline: pipelineSummary,
- Sinks: sinks,
- Health: health);
- }
+        return new AdminTenantSummary(
+            Id: tenant.Id.Value,
+            Name: tenant.DisplayName,
+            Edition: edition,
+            DemoMode: demoMode,
+            Live: isLive,
+            Pipeline: pipelineSummary,
+            Sinks: sinks,
+            Health: health);
+    }
 
- // Projects the pipeline's authoritative bootstrap sinks[] into the read-model through
- // the ONE codec the seed + GET /sinks use, so the dashboard sees the same sink shape
- // everywhere. An empty / malformed config yields an empty list rather than throwing —
- // the dashboard is the public first impression and must not 500 on a bad config blob.
- private static IReadOnlyList<SinkInstance> ProjectSinks(
- Pipeline? pipeline, SinkCatalog catalog, JsonSerializerOptions jsonOptions)
- {
- if (pipeline is null || string.IsNullOrWhiteSpace(pipeline.ConfigJson))
- {
- return Array.Empty<SinkInstance>();
- }
+    // Projects the pipeline's authoritative bootstrap sinks[] into the read-model through
+    // the ONE codec the seed + GET /sinks use, so the dashboard sees the same sink shape
+    // everywhere. An empty / malformed config yields an empty list rather than throwing —
+    // the dashboard is the public first impression and must not 500 on a bad config blob.
+    private static IReadOnlyList<SinkInstance> ProjectSinks(
+        Pipeline? pipeline, SinkCatalog catalog, JsonSerializerOptions jsonOptions)
+    {
+        if (pipeline is null || string.IsNullOrWhiteSpace(pipeline.ConfigJson))
+        {
+            return Array.Empty<SinkInstance>();
+        }
 
- try
- {
- using var doc = JsonDocument.Parse(pipeline.ConfigJson);
- JsonElement? sinks = doc.RootElement.TryGetProperty("sinks", out var s) ? s.Clone() : null;
- return BootstrapSinkCodec.ToInstances(sinks, catalog);
- }
- catch (JsonException)
- {
- return Array.Empty<SinkInstance>();
- }
- }
+        try
+        {
+            using var doc = JsonDocument.Parse(pipeline.ConfigJson);
+            JsonElement? sinks = doc.RootElement.TryGetProperty("sinks", out var s) ? s.Clone() : null;
+            return BootstrapSinkCodec.ToInstances(sinks, catalog);
+        }
+        catch (JsonException)
+        {
+            return Array.Empty<SinkInstance>();
+        }
+    }
 
- // Projects the live host's per-tenant health snapshot to the wire shape, matching the
- // shape GET /api/diagnostics/pipeline-health already returns (lowercase state + the
- // unavailable-sink detail list) so the SPA has one health normalizer for both routes.
- private static AdminTenantHealth ProjectHealth(PipelineHealthSnapshot snapshot) =>
- new(
- State: snapshot.State.ToString().ToLowerInvariant(),
- Detail: snapshot.Detail,
- UnavailableSinks: snapshot.UnavailableSinks
- .Select(s => new UnavailableSinkInfo(s.Kind, s.Name, s.Reason.ToString(), s.Detail))
- .ToArray());
+    // Projects the live host's per-tenant health snapshot to the wire shape, matching the
+    // shape GET /api/diagnostics/pipeline-health already returns (lowercase state + the
+    // unavailable-sink detail list) so the SPA has one health normalizer for both routes.
+    private static AdminTenantHealth ProjectHealth(PipelineHealthSnapshot snapshot) =>
+        new(
+            State: snapshot.State.ToString().ToLowerInvariant(),
+            Detail: snapshot.Detail,
+            UnavailableSinks: snapshot.UnavailableSinks
+                .Select(s => new UnavailableSinkInfo(s.Kind, s.Name, s.Reason.ToString(), s.Detail))
+                .ToArray());
 }
 
 /// <summary>Response body for <c>GET /api/admin/tenants</c>.</summary>
@@ -182,14 +182,14 @@ internal sealed record AdminTenantSummaryList(IReadOnlyList<AdminTenantSummary> 
 /// <param name="Sinks">The pipeline's configured sinks, projected from the authoritative bootstrap.</param>
 /// <param name="Health">The tenant's live-pipeline health snapshot.</param>
 internal sealed record AdminTenantSummary(
- string Id,
- string Name,
- string Edition,
- bool DemoMode,
- bool Live,
- AdminPipelineSummary? Pipeline,
- IReadOnlyList<SinkInstance> Sinks,
- AdminTenantHealth Health);
+    string Id,
+    string Name,
+    string Edition,
+    bool DemoMode,
+    bool Live,
+    AdminPipelineSummary? Pipeline,
+    IReadOnlyList<SinkInstance> Sinks,
+    AdminTenantHealth Health);
 
 /// <summary>A tenant's pipeline summary on the admin dashboard.</summary>
 /// <param name="Id">Pipeline id.</param>
@@ -205,6 +205,6 @@ internal sealed record AdminPipelineSummary(string Id, string Name, string Statu
 /// <param name="Detail">Operator-facing detail, or null when healthy.</param>
 /// <param name="UnavailableSinks">Live sinks the build could not wire (empty when healthy).</param>
 internal sealed record AdminTenantHealth(
- string State,
- string? Detail,
- IReadOnlyList<UnavailableSinkInfo> UnavailableSinks);
+    string State,
+    string? Detail,
+    IReadOnlyList<UnavailableSinkInfo> UnavailableSinks);

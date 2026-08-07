@@ -35,123 +35,123 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal static class RedactionConfig
 {
- /// <summary>
- /// Reads the eventProcessing config bag's <c>rules</c> array into compiled rules.
- /// Returns an empty list when the bag has no usable rule — the caller then wires no
- /// redactor and the step stays dormant.
- /// </summary>
- public static IReadOnlyList<CompiledRedactionRule> ParseRules(JsonElement? config, ILogger logger)
- {
- if (config is not { ValueKind: JsonValueKind.Object } bag
- || !bag.TryGetProperty("rules", out var rules)
- || rules.ValueKind != JsonValueKind.Array)
- {
- return System.Array.Empty<CompiledRedactionRule>();
- }
+    /// <summary>
+    /// Reads the eventProcessing config bag's <c>rules</c> array into compiled rules.
+    /// Returns an empty list when the bag has no usable rule — the caller then wires no
+    /// redactor and the step stays dormant.
+    /// </summary>
+    public static IReadOnlyList<CompiledRedactionRule> ParseRules(JsonElement? config, ILogger logger)
+    {
+        if (config is not { ValueKind: JsonValueKind.Object } bag
+            || !bag.TryGetProperty("rules", out var rules)
+            || rules.ValueKind != JsonValueKind.Array)
+        {
+            return System.Array.Empty<CompiledRedactionRule>();
+        }
 
- var compiled = new List<CompiledRedactionRule>();
- foreach (var rule in rules.EnumerateArray())
- {
- if (TryReadRule(rule, logger) is { } compiledRule)
- {
- compiled.Add(compiledRule);
- }
- }
- return compiled;
- }
+        var compiled = new List<CompiledRedactionRule>();
+        foreach (var rule in rules.EnumerateArray())
+        {
+            if (TryReadRule(rule, logger) is { } compiledRule)
+            {
+                compiled.Add(compiledRule);
+            }
+        }
+        return compiled;
+    }
 
- /// <summary>
- /// Builds a <see cref="CompiledRedactionProcessor"/> from the config bag, or null when
- /// the bag carries no usable rule. The processor is the same Community-tier type the
- /// builder wires; the drain runs it against prebuilt events.
- /// </summary>
- public static CompiledRedactionProcessor? BuildProcessor(JsonElement? config, ILogger logger)
- {
- var rules = ParseRules(config, logger);
- if (rules.Count == 0)
- {
- return null;
- }
- var array = new CompiledRedactionRule[rules.Count];
- for (var i = 0; i < rules.Count; i++)
- {
- array[i] = rules[i];
- }
- return new CompiledRedactionProcessor(array);
- }
+    /// <summary>
+    /// Builds a <see cref="CompiledRedactionProcessor"/> from the config bag, or null when
+    /// the bag carries no usable rule. The processor is the same Community-tier type the
+    /// builder wires; the drain runs it against prebuilt events.
+    /// </summary>
+    public static CompiledRedactionProcessor? BuildProcessor(JsonElement? config, ILogger logger)
+    {
+        var rules = ParseRules(config, logger);
+        if (rules.Count == 0)
+        {
+            return null;
+        }
+        var array = new CompiledRedactionRule[rules.Count];
+        for (var i = 0; i < rules.Count; i++)
+        {
+            array[i] = rules[i];
+        }
+        return new CompiledRedactionProcessor(array);
+    }
 
- /// <summary>
- /// Reads one redaction rule. Returns null (and logs) when the rule omits a field or
- /// names an unknown mode, so a single malformed entry is skipped rather than faulting.
- /// </summary>
- private static CompiledRedactionRule? TryReadRule(JsonElement rule, ILogger logger)
- {
- if (rule.ValueKind != JsonValueKind.Object)
- {
- return null;
- }
+    /// <summary>
+    /// Reads one redaction rule. Returns null (and logs) when the rule omits a field or
+    /// names an unknown mode, so a single malformed entry is skipped rather than faulting.
+    /// </summary>
+    private static CompiledRedactionRule? TryReadRule(JsonElement rule, ILogger logger)
+    {
+        if (rule.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
 
- var field = ReadString(rule, "field");
- if (string.IsNullOrWhiteSpace(field))
- {
- logger.LogWarning("Event processing: skipping a redaction rule with no 'field'.");
- return null;
- }
+        var field = ReadString(rule, "field");
+        if (string.IsNullOrWhiteSpace(field))
+        {
+            logger.LogWarning("Event processing: skipping a redaction rule with no 'field'.");
+            return null;
+        }
 
- var mode = ParseMode(ReadString(rule, "mode"));
- if (mode is null)
- {
- logger.LogWarning(
- "Event processing: skipping redaction rule for '{Field}' — unknown mode '{Mode}'.",
- field, ReadString(rule, "mode") ?? "(none)");
- return null;
- }
+        var mode = ParseMode(ReadString(rule, "mode"));
+        if (mode is null)
+        {
+            logger.LogWarning(
+                "Event processing: skipping redaction rule for '{Field}' — unknown mode '{Mode}'.",
+                field, ReadString(rule, "mode") ?? "(none)");
+            return null;
+        }
 
- return new CompiledRedactionRule(
- PropertyNamePattern: field,
- Mode: mode,
- MaskChar: ReadMaskChar(rule),
- VisibleChars: ReadInt(rule, "visibleChars") is { } v && v > 0 ? v : 0,
- PatternKind: ParsePatternKind(ReadString(rule, "patternKind")));
- }
+        return new CompiledRedactionRule(
+            PropertyNamePattern: field,
+            Mode: mode,
+            MaskChar: ReadMaskChar(rule),
+            VisibleChars: ReadInt(rule, "visibleChars") is { } v && v > 0 ? v : 0,
+            PatternKind: ParsePatternKind(ReadString(rule, "patternKind")));
+    }
 
- /// <summary>Maps the bag's mode string to a <see cref="RedactionMode"/>; null when unknown.</summary>
- private static RedactionMode? ParseMode(string? mode) => mode?.ToLowerInvariant() switch
- {
- "remove" => RedactionMode.Remove,
- "mask" => RedactionMode.Mask,
- "hash" => RedactionMode.Hash,
- _ => null,
- };
+    /// <summary>Maps the bag's mode string to a <see cref="RedactionMode"/>; null when unknown.</summary>
+    private static RedactionMode? ParseMode(string? mode) => mode?.ToLowerInvariant() switch
+    {
+        "remove" => RedactionMode.Remove,
+        "mask" => RedactionMode.Mask,
+        "hash" => RedactionMode.Hash,
+        _ => null,
+    };
 
- /// <summary>
- /// Maps the bag's patternKind string to a <see cref="RedactionPatternKind"/>. Absent or
- /// unrecognized reads as <see cref="RedactionPatternKind.ExactName"/> — the common case
- /// and the fast O(1) lookup path in the processor.
- /// </summary>
- private static RedactionPatternKind ParsePatternKind(string? kind) => kind?.ToLowerInvariant() switch
- {
- "glob" => RedactionPatternKind.GlobPattern,
- "regex" => RedactionPatternKind.RegexPattern,
- _ => RedactionPatternKind.ExactName,
- };
+    /// <summary>
+    /// Maps the bag's patternKind string to a <see cref="RedactionPatternKind"/>. Absent or
+    /// unrecognized reads as <see cref="RedactionPatternKind.ExactName"/> — the common case
+    /// and the fast O(1) lookup path in the processor.
+    /// </summary>
+    private static RedactionPatternKind ParsePatternKind(string? kind) => kind?.ToLowerInvariant() switch
+    {
+        "glob" => RedactionPatternKind.GlobPattern,
+        "regex" => RedactionPatternKind.RegexPattern,
+        _ => RedactionPatternKind.ExactName,
+    };
 
- /// <summary>Reads the mask character from the bag; first char of a non-empty string, else '*'.</summary>
- private static char ReadMaskChar(JsonElement rule)
- {
- var mask = ReadString(rule, "maskChar");
- return string.IsNullOrEmpty(mask) ? '*' : mask[0];
- }
+    /// <summary>Reads the mask character from the bag; first char of a non-empty string, else '*'.</summary>
+    private static char ReadMaskChar(JsonElement rule)
+    {
+        var mask = ReadString(rule, "maskChar");
+        return string.IsNullOrEmpty(mask) ? '*' : mask[0];
+    }
 
- private static string? ReadString(JsonElement obj, string name) =>
- obj.ValueKind == JsonValueKind.Object
- && obj.TryGetProperty(name, out var value)
- && value.ValueKind == JsonValueKind.String
- ? value.GetString()
- : null;
+    private static string? ReadString(JsonElement obj, string name) =>
+        obj.ValueKind == JsonValueKind.Object
+        && obj.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 
- private static int? ReadInt(JsonElement obj, string name) =>
- obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)
- ? i
- : null;
+    private static int? ReadInt(JsonElement obj, string name) =>
+        obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)
+            ? i
+            : null;
 }

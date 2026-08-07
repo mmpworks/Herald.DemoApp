@@ -48,6 +48,33 @@ The happy path needs none of these. They exist for when you want them.
 | `--url <url>` | Bind a specific URL. |
 | `--no-demo` | Run API-only: no seeded tenant, no synthetic feed, no SPA. |
 | `--spa <path>` | Serve the Live Viewer from a path on disk instead of the embedded copy (for SPA development). |
+| `--no-update-check` | Skip the one-time NuGet index read that detects a newer published version. |
+
+## Versions and updates
+
+The startup banner prints which Herald.OSS and which tool version you are running:
+
+```
+Herald DemoApp is running.
+  Herald.OSS 0.12.11  |  Herald.DemoApp 0.12.11
+```
+
+Once per run the tool reads the public NuGet index to see whether a newer version is
+published. If there is one, it prints the command to get it — a global tool cannot
+replace its own files while running, so the update is yours to run:
+
+```
+A newer Herald.DemoApp is available: 0.12.12 (patch update; you are running 0.12.11).
+  dotnet tool update -g Herald.DemoApp
+```
+
+`GET /api/system/update-check` returns the same answer as JSON.
+
+The check is fail-soft: it times out after two seconds, never blocks startup, and says
+nothing at all when the feed is unreachable — an offline machine sees no difference.
+The only request is an unauthenticated `GET` of `api.nuget.org`, the same one
+`dotnet tool update` makes. No telemetry, nothing about you or your machine leaves the
+process. Pass `--no-update-check` to skip it entirely.
 
 ## Update / uninstall
 
@@ -62,7 +89,7 @@ This is a demo tool, not a production server. It runs with no authentication and
 
 ## Building the release package
 
-Local dev binds the live `the Herald.OSS` sibling source so an edit to the core
+Local dev binds the live `/e/dev/Herald.OSS` sibling source so an edit to the core
 shows up in the demo immediately. The published tool must instead bundle the
 **released** Herald.OSS package, so the release pack passes `HeraldDemoAppReleaseRef=true`.
 That flips the FakeServer's own Herald.OSS reference, the two sink references, and the

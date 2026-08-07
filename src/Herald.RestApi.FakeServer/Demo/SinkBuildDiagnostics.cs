@@ -15,17 +15,17 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// Two reasons a live sink fails to wire, both surfaced here:
 /// </para>
 /// <list type="bullet">
-/// <item><description>
-/// <b>Unmapped</b> — the kind has no case in <see cref="PipelineBootstrapToBuilder"/>'s
-/// dispatch (an advertised-but-not-installed kind like <c>datadog</c>). The build keeps
-/// running; the other sinks wire; the operator sees the skip here instead of guessing
-/// why a "live" sink emits nothing.
-/// </description></item>
-/// <item><description>
-/// <b>ProviderUnavailable</b> — the kind IS mapped, but constructing its provider threw
-/// an assembly-load failure (the package was removed after the bootstrap was written).
-/// That ONE sink degrades to errored; the rest of the pipeline still builds.
-/// </description></item>
+///   <item><description>
+///     <b>Unmapped</b> — the kind has no case in <see cref="PipelineBootstrapToBuilder"/>'s
+///     dispatch (an advertised-but-not-installed kind like <c>datadog</c>). The build keeps
+///     running; the other sinks wire; the operator sees the skip here instead of guessing
+///     why a "live" sink emits nothing.
+///   </description></item>
+///   <item><description>
+///     <b>ProviderUnavailable</b> — the kind IS mapped, but constructing its provider threw
+///     an assembly-load failure (the package was removed after the bootstrap was written).
+///     That ONE sink degrades to errored; the rest of the pipeline still builds.
+///   </description></item>
 /// </list>
 /// <para>
 /// The instance read-model (<c>GET /sinks</c>) derives a per-sink <c>errored</c>/<c>unavailable</c>
@@ -36,11 +36,11 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal sealed record SinkBuildDiagnostics(IReadOnlyList<SkippedSink> Skipped)
 {
- /// <summary>An empty diagnostics set — every requested sink wired cleanly.</summary>
- public static readonly SinkBuildDiagnostics None = new(Array.Empty<SkippedSink>());
+    /// <summary>An empty diagnostics set — every requested sink wired cleanly.</summary>
+    public static readonly SinkBuildDiagnostics None = new(Array.Empty<SkippedSink>());
 
- /// <summary>True when at least one live sink could not be wired.</summary>
- public bool HasSkips => Skipped.Count > 0;
+    /// <summary>True when at least one live sink could not be wired.</summary>
+    public bool HasSkips => Skipped.Count > 0;
 }
 
 /// <summary>
@@ -53,9 +53,9 @@ internal sealed record SkippedSink(string Kind, string Name, SinkSkipReason Reas
 /// <summary>Why a live sink could not be wired into the live pipeline.</summary>
 internal enum SinkSkipReason
 {
- /// <summary>The kind has no dispatch mapping (advertised, not installed).</summary>
- Unmapped,
+    /// <summary>The kind has no dispatch mapping (advertised, not installed).</summary>
+    Unmapped,
 
- /// <summary>The kind is mapped but its provider assembly failed to load.</summary>
- ProviderUnavailable,
+    /// <summary>The kind is mapped but its provider assembly failed to load.</summary>
+    ProviderUnavailable,
 }

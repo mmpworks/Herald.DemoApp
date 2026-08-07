@@ -29,35 +29,35 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </remarks>
 internal static class PipelineHealthEndpoints
 {
- internal static IEndpointRouteBuilder MapPipelineHealthEndpoints(this IEndpointRouteBuilder app)
- {
- app.MapGet("/api/diagnostics/pipeline-health", (LivePipelineHost host) =>
- {
- var snapshot = host.HealthSnapshot;
- var body = new PipelineHealthResponse(
- State: snapshot.State.ToString().ToLowerInvariant(),
- Detail: snapshot.Detail,
- UnavailableSinks: snapshot.UnavailableSinks
- .Select(s => new UnavailableSinkInfo(s.Kind, s.Name, s.Reason.ToString(), s.Detail))
- .ToArray());
+    internal static IEndpointRouteBuilder MapPipelineHealthEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/diagnostics/pipeline-health", (LivePipelineHost host) =>
+        {
+            var snapshot = host.HealthSnapshot;
+            var body = new PipelineHealthResponse(
+                State: snapshot.State.ToString().ToLowerInvariant(),
+                Detail: snapshot.Detail,
+                UnavailableSinks: snapshot.UnavailableSinks
+                    .Select(s => new UnavailableSinkInfo(s.Kind, s.Name, s.Reason.ToString(), s.Detail))
+                    .ToArray());
 
- // Faulted means a dead drain behind an otherwise-up host: signal it as 503 so a
- // probe does not read the green control plane as healthy. Degraded is still 200 —
- // the pipeline is up and flowing its buildable sinks; the body says what is missing.
- return snapshot.State == PipelineHealthState.Faulted
- ? Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable)
- : Results.Ok(body);
- }).WithTags("Diagnostics");
+            // Faulted means a dead drain behind an otherwise-up host: signal it as 503 so a
+            // probe does not read the green control plane as healthy. Degraded is still 200 —
+            // the pipeline is up and flowing its buildable sinks; the body says what is missing.
+            return snapshot.State == PipelineHealthState.Faulted
+                ? Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable)
+                : Results.Ok(body);
+        }).WithTags("Diagnostics");
 
- return app;
- }
+        return app;
+    }
 }
 
 /// <summary>Response body for <c>GET /api/diagnostics/pipeline-health</c>.</summary>
 internal sealed record PipelineHealthResponse(
- string State,
- string? Detail,
- System.Collections.Generic.IReadOnlyList<UnavailableSinkInfo> UnavailableSinks);
+    string State,
+    string? Detail,
+    System.Collections.Generic.IReadOnlyList<UnavailableSinkInfo> UnavailableSinks);
 
 /// <summary>One live sink the build could not wire, surfaced on the health response.</summary>
 internal sealed record UnavailableSinkInfo(string Kind, string Name, string Reason, string? Detail);

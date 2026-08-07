@@ -25,23 +25,23 @@ namespace Herald.RestApi.FakeServer.Tests.Demo;
 /// </summary>
 public sealed class LogEventSourceOptionsWiringTests
 {
- [Fact]
- public void IOptions_LogEventSourceOptions_carries_the_configured_seed_tenant()
- {
- var services = new ServiceCollection();
- services.AddHeraldFakeServer(opts =>
- {
- opts.EnableDemoMode = true;
- opts.Demo.SeedTenantId = new Herald.RestApi.TenantId("acme");
- });
+    [Fact]
+    public void IOptions_LogEventSourceOptions_carries_the_configured_seed_tenant()
+    {
+        var services = new ServiceCollection();
+        services.AddHeraldFakeServer(opts =>
+        {
+            opts.EnableDemoMode = true;
+            opts.Demo.SeedTenantId = new Herald.RestApi.TenantId("acme");
+        });
 
- using var provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
- var resolved = provider.GetRequiredService<IOptions<LogEventSourceOptions>>().Value;
+        var resolved = provider.GetRequiredService<IOptions<LogEventSourceOptions>>().Value;
 
- resolved.SeedTenant.Should().Be(
- HeraldTenant.Normalize("acme"),
- "the source tags events with this tenant; if it falls back to the default tenant " +
- "the live host drops every event because its only pipeline is keyed under the seed tenant");
- }
+        resolved.SeedTenant.Should().Be(
+            HeraldTenant.Normalize("acme"),
+            "the source tags events with this tenant; if it falls back to the default tenant " +
+            "the live host drops every event because its only pipeline is keyed under the seed tenant");
+    }
 }

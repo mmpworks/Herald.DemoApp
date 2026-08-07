@@ -11,8 +11,8 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </summary>
 internal interface IDemoModeTagSource
 {
- /// <summary>The tagger for the current session — active when demo mode is in effect.</summary>
- DemoModeTagger Current { get; }
+    /// <summary>The tagger for the current session — active when demo mode is in effect.</summary>
+    DemoModeTagger Current { get; }
 }
 
 /// <summary>
@@ -34,43 +34,43 @@ internal interface IDemoModeTagSource
 /// </remarks>
 internal sealed class DemoModeTagSource : IDemoModeTagSource
 {
- private readonly bool _demoModeHost;
- private readonly ILicenseActivation _activation;
+    private readonly bool _demoModeHost;
+    private readonly ILicenseActivation _activation;
 
- public DemoModeTagSource(bool demoModeHost, ILicenseActivation activation)
- {
- _demoModeHost = demoModeHost;
- _activation = activation ?? throw new ArgumentNullException(nameof(activation));
- }
+    public DemoModeTagSource(bool demoModeHost, ILicenseActivation activation)
+    {
+        _demoModeHost = demoModeHost;
+        _activation = activation ?? throw new ArgumentNullException(nameof(activation));
+    }
 
- public DemoModeTagger Current
- {
- get
- {
- if (_demoModeHost || GrantsDemoWatermark())
- {
- return DemoModeTagger.For(ResolveSourceName());
- }
- return DemoModeTagger.Inactive;
- }
- }
+    public DemoModeTagger Current
+    {
+        get
+        {
+            if (_demoModeHost || GrantsDemoWatermark())
+            {
+                return DemoModeTagger.For(ResolveSourceName());
+            }
+            return DemoModeTagger.Inactive;
+        }
+    }
 
- // The demo-watermark cap is the authoritative "stamp every event" sentinel
- // (its own catalog doc says so). Read the live gate, not a construction snapshot,
- // so a just-activated demo token turns tagging on.
- private static bool GrantsDemoWatermark() =>
- HeraldCapabilityGate.AllowsFeature(EditionCapabilityPresets.DemoWatermark);
+    // The demo-watermark cap is the authoritative "stamp every event" sentinel
+    // (its own catalog doc says so). Read the live gate, not a construction snapshot,
+    // so a just-activated demo token turns tagging on.
+    private static bool GrantsDemoWatermark() =>
+        HeraldCapabilityGate.AllowsFeature(EditionCapabilityPresets.DemoWatermark);
 
- // The DemoApp is always an IssuedDemo demo. When a license snapshot is active we use
- // its DemoSource discriminator name; absent a snapshot (host-only demo mode, or the
- // OSS stub that never activates) it is still IssuedDemo — the long-running developer /
- // trial path, never an escalation.
- private string ResolveSourceName()
- {
- if (_activation.ActiveLicense is { DemoSource: { } source } && !string.IsNullOrWhiteSpace(source))
- {
- return source;
- }
- return DemoModeTagger.IssuedDemoSource;
- }
+    // The DemoApp is always an IssuedDemo demo. When a license snapshot is active we use
+    // its DemoSource discriminator name; absent a snapshot (host-only demo mode, or the
+    // OSS stub that never activates) it is still IssuedDemo — the long-running developer /
+    // trial path, never an escalation.
+    private string ResolveSourceName()
+    {
+        if (_activation.ActiveLicense is { DemoSource: { } source } && !string.IsNullOrWhiteSpace(source))
+        {
+            return source;
+        }
+        return DemoModeTagger.IssuedDemoSource;
+    }
 }

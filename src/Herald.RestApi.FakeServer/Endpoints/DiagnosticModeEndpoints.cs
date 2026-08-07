@@ -12,7 +12,7 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 // the Toolbar's Simulate pill flipped optimistically but the round-trip
 // never landed and useStreamingStore.settleSimulating() never resolved.
 //
-// Per OSS scope rules :
+// Per OSS scope rules (project_oss_dashboard_scope_rules, 2026-05-23):
 // the PUT routes through FakeServer to the "secondary data port" in
 // Herald.OSS. Full plumbing through to pipeline/sink health is a
 // follow-up; this endpoint is a stub that accepts + 200s + structured
@@ -26,33 +26,33 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </summary>
 internal static class DiagnosticModeEndpoints
 {
- internal static IEndpointRouteBuilder MapDiagnosticModeEndpoints(this IEndpointRouteBuilder app)
- {
- app.MapPut("/api/pipeline/{name}/diagnosticMode", (
- string name,
- DiagnosticModeRequest body,
- ILoggerFactory loggerFactory) =>
- {
- var logger = loggerFactory.CreateLogger("DiagnosticModeEndpoints");
- logger.LogInformation(
- "diagnosticMode PUT — pipeline={Pipeline} enabled={Enabled} speed={Speed} jitter={Jitter} customLevelWeight={CustomLevelWeight}",
- name,
- body.Enabled,
- body.Speed,
- body.Jitter,
- body.CustomLevelWeight);
- return Results.Ok(new
- {
- pipeline = name,
- enabled = body.Enabled,
- speed = body.Speed,
- jitter = body.Jitter,
- customLevelWeight = body.CustomLevelWeight,
- });
- }).WithTags("DiagnosticMode");
+    internal static IEndpointRouteBuilder MapDiagnosticModeEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapPut("/api/pipeline/{name}/diagnosticMode", (
+            string name,
+            DiagnosticModeRequest body,
+            ILoggerFactory loggerFactory) =>
+        {
+            var logger = loggerFactory.CreateLogger("DiagnosticModeEndpoints");
+            logger.LogInformation(
+                "diagnosticMode PUT — pipeline={Pipeline} enabled={Enabled} speed={Speed} jitter={Jitter} customLevelWeight={CustomLevelWeight}",
+                name,
+                body.Enabled,
+                body.Speed,
+                body.Jitter,
+                body.CustomLevelWeight);
+            return Results.Ok(new
+            {
+                pipeline = name,
+                enabled = body.Enabled,
+                speed = body.Speed,
+                jitter = body.Jitter,
+                customLevelWeight = body.CustomLevelWeight,
+            });
+        }).WithTags("DiagnosticMode");
 
- return app;
- }
+        return app;
+    }
 }
 
 /// <summary>
@@ -62,7 +62,7 @@ internal static class DiagnosticModeEndpoints
 /// whatever the current values are.
 /// </summary>
 internal sealed record DiagnosticModeRequest(
- bool Enabled,
- double? Speed,
- double? Jitter,
- int? CustomLevelWeight);
+    bool Enabled,
+    double? Speed,
+    double? Jitter,
+    int? CustomLevelWeight);

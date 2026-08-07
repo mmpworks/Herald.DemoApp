@@ -34,53 +34,53 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 public sealed class EditionCapabilityState
 {
- private volatile EditionCapabilities _current;
+    private volatile EditionCapabilities _current;
 
- /// <summary>Builds the holder seeded with the supplied boot-time envelope (Community by default).</summary>
- public EditionCapabilityState(EditionCapabilities initial)
- {
- ArgumentNullException.ThrowIfNull(initial);
- _current = initial;
- }
+    /// <summary>Builds the holder seeded with the supplied boot-time envelope (Community by default).</summary>
+    public EditionCapabilityState(EditionCapabilities initial)
+    {
+        ArgumentNullException.ThrowIfNull(initial);
+        _current = initial;
+    }
 
- /// <summary>The edition envelope the server currently advertises.</summary>
- public EditionCapabilities Current => _current;
+    /// <summary>The edition envelope the server currently advertises.</summary>
+    public EditionCapabilities Current => _current;
 
- /// <summary>
- /// Swaps the held envelope to the activated edition. Called once on a
- /// successful activation; re-activation with a different license swaps
- /// cleanly. The label and feature set come from the verified license so the
- /// envelope reflects exactly what the token granted.
- /// </summary>
- /// <param name="edition">The activated edition label from the license (e.g. <c>"pro"</c>).</param>
- /// <param name="features">The capability set the activated license granted.</param>
- public void Activate(string edition, IEnumerable<string> features)
- {
- ArgumentException.ThrowIfNullOrWhiteSpace(edition);
- ArgumentNullException.ThrowIfNull(features);
- _current = new EditionCapabilities(
- Edition: DisplayLabelFor(edition),
- Features: features.ToArray(),
- // An activated paid license is the whole point of activation — the
- // SPA unlocks its paid surfaces and a reload stays unlocked because
- // the holder keeps reporting this envelope.
- PaidSurfacesAvailable: true);
- }
+    /// <summary>
+    /// Swaps the held envelope to the activated edition. Called once on a
+    /// successful activation; re-activation with a different license swaps
+    /// cleanly. The label and feature set come from the verified license so the
+    /// envelope reflects exactly what the token granted.
+    /// </summary>
+    /// <param name="edition">The activated edition label from the license (e.g. <c>"pro"</c>).</param>
+    /// <param name="features">The capability set the activated license granted.</param>
+    public void Activate(string edition, IEnumerable<string> features)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(edition);
+        ArgumentNullException.ThrowIfNull(features);
+        _current = new EditionCapabilities(
+            Edition: DisplayLabelFor(edition),
+            Features: features.ToArray(),
+            // An activated paid license is the whole point of activation — the
+            // SPA unlocks its paid surfaces and a reload stays unlocked because
+            // the holder keeps reporting this envelope.
+            PaidSurfacesAvailable: true);
+    }
 
- // The license carries the edition as a lowercase wire claim ("pro"), but the
- // edition-capabilities wire contract — and the SPA's useEditionCapability
- // normalizer — expects the PascalCase display labels (Community / Pro /
- // Enterprise / Compliance). The normalizer FALLS BACK to Community on an
- // unrecognized label, so a raw "pro" would display as Community even though
- // paid surfaces unlocked. Mapping to the canonical display label here keeps
- // the edition the SPA shows aligned with the edition it activated. An unknown
- // edition passes through title-cased rather than guessing a tier.
- private static string DisplayLabelFor(string edition) => edition.ToLowerInvariant() switch
- {
- "community" => "Community",
- "pro" => "Pro",
- "enterprise" => "Enterprise",
- "compliance" => "Compliance",
- _ => char.ToUpperInvariant(edition[0]) + edition.Substring(1),
- };
+    // The license carries the edition as a lowercase wire claim ("pro"), but the
+    // edition-capabilities wire contract — and the SPA's useEditionCapability
+    // normalizer — expects the PascalCase display labels (Community / Pro /
+    // Enterprise / Compliance). The normalizer FALLS BACK to Community on an
+    // unrecognized label, so a raw "pro" would display as Community even though
+    // paid surfaces unlocked. Mapping to the canonical display label here keeps
+    // the edition the SPA shows aligned with the edition it activated. An unknown
+    // edition passes through title-cased rather than guessing a tier.
+    private static string DisplayLabelFor(string edition) => edition.ToLowerInvariant() switch
+    {
+        "community" => "Community",
+        "pro" => "Pro",
+        "enterprise" => "Enterprise",
+        "compliance" => "Compliance",
+        _ => char.ToUpperInvariant(edition[0]) + edition.Substring(1),
+    };
 }

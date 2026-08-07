@@ -33,50 +33,50 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </remarks>
 internal static class PipelineSinkInstanceEndpoints
 {
- internal static IEndpointRouteBuilder MapPipelineSinkInstanceEndpoints(this IEndpointRouteBuilder app)
- {
- app.MapGet("/api/tenants/{tenantId}/pipelines/{pipelineId}/sinks", (
- string tenantId,
- string pipelineId,
- InMemoryTenantStore tenants,
- SinkCatalog catalog,
- JsonSerializerOptions json) =>
- {
- var tId = new TenantId(tenantId);
- var pId = new PipelineId(pipelineId);
+    internal static IEndpointRouteBuilder MapPipelineSinkInstanceEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/tenants/{tenantId}/pipelines/{pipelineId}/sinks", (
+            string tenantId,
+            string pipelineId,
+            InMemoryTenantStore tenants,
+            SinkCatalog catalog,
+            JsonSerializerOptions json) =>
+        {
+            var tId = new TenantId(tenantId);
+            var pId = new PipelineId(pipelineId);
 
- var pipeline = tenants.SnapshotPipelines(tId)
- .FirstOrDefault(p => p.Id == pId);
- if (pipeline is null)
- {
- return Results.NotFound(new { error = $"Pipeline '{pipelineId}' in tenant '{tenantId}' was not found." });
- }
+            var pipeline = tenants.SnapshotPipelines(tId)
+                .FirstOrDefault(p => p.Id == pId);
+            if (pipeline is null)
+            {
+                return Results.NotFound(new { error = $"Pipeline '{pipelineId}' in tenant '{tenantId}' was not found." });
+            }
 
- // Project the authoritative bootstrap sinks[] -> instance read-model via the codec.
- var sinks = ReadBootstrapSinks(pipeline.ConfigJson, json);
- var instances = BootstrapSinkCodec.ToInstances(sinks, catalog);
- return Results.Ok(instances);
- }).WithTags("PipelineSinkInstances");
+            // Project the authoritative bootstrap sinks[] -> instance read-model via the codec.
+            var sinks = ReadBootstrapSinks(pipeline.ConfigJson, json);
+            var instances = BootstrapSinkCodec.ToInstances(sinks, catalog);
+            return Results.Ok(instances);
+        }).WithTags("PipelineSinkInstances");
 
- return app;
- }
+        return app;
+    }
 
- /// <summary>
- /// Reads the <c>sinks</c> element out of a pipeline's bootstrap config JSON. Returns null
- /// when the config is empty / unparseable so the projection yields an empty instance list.
- /// </summary>
- private static JsonElement? ReadBootstrapSinks(string? configJson, JsonSerializerOptions json)
- {
- if (string.IsNullOrWhiteSpace(configJson)) return null;
- try
- {
- var storageOptions = StorageJsonOptions.ForStorage(json);
- var bootstrap = JsonSerializer.Deserialize<PipelineBootstrap>(configJson, storageOptions);
- return PipelineBootstrapNormalizer.Normalize(bootstrap ?? new PipelineBootstrap()).Sinks;
- }
- catch (JsonException)
- {
- return null;
- }
- }
+    /// <summary>
+    /// Reads the <c>sinks</c> element out of a pipeline's bootstrap config JSON. Returns null
+    /// when the config is empty / unparseable so the projection yields an empty instance list.
+    /// </summary>
+    private static JsonElement? ReadBootstrapSinks(string? configJson, JsonSerializerOptions json)
+    {
+        if (string.IsNullOrWhiteSpace(configJson)) return null;
+        try
+        {
+            var storageOptions = StorageJsonOptions.ForStorage(json);
+            var bootstrap = JsonSerializer.Deserialize<PipelineBootstrap>(configJson, storageOptions);
+            return PipelineBootstrapNormalizer.Normalize(bootstrap ?? new PipelineBootstrap()).Sinks;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 }

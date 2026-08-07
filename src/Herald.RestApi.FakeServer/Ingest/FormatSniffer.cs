@@ -24,48 +24,48 @@ namespace Herald.RestApi.FakeServer.Ingest;
 /// </remarks>
 internal static class FormatSniffer
 {
- /// <summary>
- /// Sniffs the format of one JSON object. Returns <see cref="IngestFormat.HeraldNative"/>
- /// for an object with no foreign signature; returns null when the line is not
- /// a JSON object at all (the dispatcher then tries a hint or rejects).
- /// </summary>
- public static IngestFormat? Sniff(JsonElement root)
- {
- if (root.ValueKind != JsonValueKind.Object) return null;
+    /// <summary>
+    /// Sniffs the format of one JSON object. Returns <see cref="IngestFormat.HeraldNative"/>
+    /// for an object with no foreign signature; returns null when the line is not
+    /// a JSON object at all (the dispatcher then tries a hint or rejects).
+    /// </summary>
+    public static IngestFormat? Sniff(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return null;
 
- // Unique nested/prefixed markers first — these never collide.
- if (Has(root, "@t") || Has(root, "@mt")) return IngestFormat.Clef;
- if (Has(root, "resourceLogs")) return IngestFormat.Otlp;
- if (Has(root, "streams")) return IngestFormat.Loki;
+        // Unique nested/prefixed markers first — these never collide.
+        if (Has(root, "@t") || Has(root, "@mt")) return IngestFormat.Clef;
+        if (Has(root, "resourceLogs")) return IngestFormat.Otlp;
+        if (Has(root, "streams")) return IngestFormat.Loki;
 
- // Serilog-JSON: PascalCase pair no other format uses.
- if (Has(root, "MessageTemplate") || (Has(root, "Level") && Has(root, "Properties")))
- {
- return IngestFormat.SerilogJson;
- }
+        // Serilog-JSON: PascalCase pair no other format uses.
+        if (Has(root, "MessageTemplate") || (Has(root, "Level") && Has(root, "Properties")))
+        {
+            return IngestFormat.SerilogJson;
+        }
 
- // GELF: short_message + host is its unambiguous pair.
- if (Has(root, "short_message")) return IngestFormat.Gelf;
+        // GELF: short_message + host is its unambiguous pair.
+        if (Has(root, "short_message")) return IngestFormat.Gelf;
 
- // Splunk HEC: a nested event object plus the sourcetype marker.
- if (Has(root, "sourcetype") && Has(root, "event")) return IngestFormat.Splunk;
+        // Splunk HEC: a nested event object plus the sourcetype marker.
+        if (Has(root, "sourcetype") && Has(root, "event")) return IngestFormat.Splunk;
 
- // Datadog: any of its reserved dd* markers (ddsource/ddtags) or the
- // status+service shape its intake requires.
- if (Has(root, "ddsource") || Has(root, "ddtags") || Has(root, "dd.trace_id"))
- {
- return IngestFormat.Datadog;
- }
+        // Datadog: any of its reserved dd* markers (ddsource/ddtags) or the
+        // status+service shape its intake requires.
+        if (Has(root, "ddsource") || Has(root, "ddtags") || Has(root, "dd.trace_id"))
+        {
+            return IngestFormat.Datadog;
+        }
 
- // ECS: dotted reserved fields.
- if (Has(root, "log.level") || Has(root, "ecs.version") || Has(root, "@timestamp"))
- {
- return IngestFormat.Ecs;
- }
+        // ECS: dotted reserved fields.
+        if (Has(root, "log.level") || Has(root, "ecs.version") || Has(root, "@timestamp"))
+        {
+            return IngestFormat.Ecs;
+        }
 
- // No foreign signature — the Herald-native NDJSON path owns it.
- return IngestFormat.HeraldNative;
- }
+        // No foreign signature — the Herald-native NDJSON path owns it.
+        return IngestFormat.HeraldNative;
+    }
 
- private static bool Has(JsonElement obj, string name) => obj.TryGetProperty(name, out _);
+    private static bool Has(JsonElement obj, string name) => obj.TryGetProperty(name, out _);
 }

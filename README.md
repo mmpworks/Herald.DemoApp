@@ -27,6 +27,7 @@ It also satisfies the full Conformance suite from
 **75 inherited tests across 9 abstract base classes**, plus fake-specific tests
 for the seed bundle, the synthetic SSE feed cadence, and the demo-flag flow.
 
+[plan]: https://github.com/mmpworks/Herald/blob/main/Herald/wiki/OSS-INSTALL-EXPERIENCE-PLAN.md
 
 ## What this package is not
 

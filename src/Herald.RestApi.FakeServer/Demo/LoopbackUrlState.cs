@@ -27,42 +27,42 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal sealed class LoopbackUrlState
 {
- /// <summary>
- /// The placeholder a seeded or operator-saved HTTP sink stores in place of the
- /// runtime-bound origin. The seed is static, but the bound port is not known until
- /// Kestrel binds; the token lets the stored sink config stay honest and portable.
- /// <see cref="PipelineBootstrapToBuilder"/> replaces this token with the resolved
- /// loopback origin at build time, so the same stored value survives publish and
- /// re-resolves against the new port on restart.
- /// </summary>
- /// <remarks>
- /// The operator sees <c>{loopback}/api/logs/sse-publish</c> in the SPA, which tells
- /// the truth: the host fills in the bound origin at runtime. No hidden hardcode.
- /// </remarks>
- public const string Token = "{loopback}";
+    /// <summary>
+    /// The placeholder a seeded or operator-saved HTTP sink stores in place of the
+    /// runtime-bound origin. The seed is static, but the bound port is not known until
+    /// Kestrel binds; the token lets the stored sink config stay honest and portable.
+    /// <see cref="PipelineBootstrapToBuilder"/> replaces this token with the resolved
+    /// loopback origin at build time, so the same stored value survives publish and
+    /// re-resolves against the new port on restart.
+    /// </summary>
+    /// <remarks>
+    /// The operator sees <c>{loopback}/api/logs/sse-publish</c> in the SPA, which tells
+    /// the truth: the host fills in the bound origin at runtime. No hidden hardcode.
+    /// </remarks>
+    public const string Token = "{loopback}";
 
- private string? _url;
+    private string? _url;
 
- /// <summary>
- /// Returns the loopback URL once <see cref="LivePipelineHost"/> has
- /// resolved the bound port. Throws when called before StartAsync — that
- /// would indicate a coordinator dispatched a rebuild before the host
- /// started, which the DI ordering should prevent.
- /// </summary>
- /// <summary>
- /// Returns the loopback URL, or null when <see cref="LivePipelineHost"/>
- /// skipped the build (TestServer environments with no bound addresses).
- /// Callers check for null and skip the rebuild path gracefully.
- /// </summary>
- public string? Get() => Volatile.Read(ref _url);
+    /// <summary>
+    /// Returns the loopback URL once <see cref="LivePipelineHost"/> has
+    /// resolved the bound port. Throws when called before StartAsync — that
+    /// would indicate a coordinator dispatched a rebuild before the host
+    /// started, which the DI ordering should prevent.
+    /// </summary>
+    /// <summary>
+    /// Returns the loopback URL, or null when <see cref="LivePipelineHost"/>
+    /// skipped the build (TestServer environments with no bound addresses).
+    /// Callers check for null and skip the rebuild path gracefully.
+    /// </summary>
+    public string? Get() => Volatile.Read(ref _url);
 
- /// <summary>
- /// Called once by <see cref="LivePipelineHost.StartAsync"/> after the
- /// bound port is known.
- /// </summary>
- public void Set(string url)
- {
- ArgumentException.ThrowIfNullOrWhiteSpace(url);
- Volatile.Write(ref _url, url);
- }
+    /// <summary>
+    /// Called once by <see cref="LivePipelineHost.StartAsync"/> after the
+    /// bound port is known.
+    /// </summary>
+    public void Set(string url)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        Volatile.Write(ref _url, url);
+    }
 }

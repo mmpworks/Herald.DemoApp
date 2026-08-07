@@ -30,27 +30,27 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 internal interface IPipelineConfigPersister
 {
- /// <summary>
- /// Reconciles the on-disk bootstrap file with the current in-memory state for the
- /// named pipeline. Reads <see cref="Pipeline.ConfigJson"/>, wraps it in the
- /// <see cref="PipelineConfigFile"/> envelope, and writes atomically.
- /// </summary>
- /// <exception cref="NotFoundException">
- /// Thrown when the named tenant or pipeline is not in the store. Callers should not
- /// observe this; the inner mutator runs first and would have already raised.
- /// </exception>
- Task PersistAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct);
+    /// <summary>
+    /// Reconciles the on-disk bootstrap file with the current in-memory state for the
+    /// named pipeline. Reads <see cref="Pipeline.ConfigJson"/>, wraps it in the
+    /// <see cref="PipelineConfigFile"/> envelope, and writes atomically.
+    /// </summary>
+    /// <exception cref="NotFoundException">
+    /// Thrown when the named tenant or pipeline is not in the store. Callers should not
+    /// observe this; the inner mutator runs first and would have already raised.
+    /// </exception>
+    Task PersistAsync(TenantId tenantId, PipelineId pipelineId, CancellationToken ct);
 
- /// <summary>
- /// Mutates the pipeline's bootstrap in-memory <see cref="Pipeline.ConfigJson"/>
- /// and persists the result to disk under the same per-pipeline gate. The
- /// <paramref name="mutator"/> receives a parsed <see cref="PipelineBootstrap"/>
- /// and returns the post-mutation document; the persister handles round-tripping
- /// to / from the <see cref="Pipeline.ConfigJson"/> string.
- /// </summary>
- Task MutateAsync(
- TenantId tenantId,
- PipelineId pipelineId,
- Func<PipelineBootstrap, PipelineBootstrap> mutator,
- CancellationToken ct);
+    /// <summary>
+    /// Mutates the pipeline's bootstrap in-memory <see cref="Pipeline.ConfigJson"/>
+    /// and persists the result to disk under the same per-pipeline gate. The
+    /// <paramref name="mutator"/> receives a parsed <see cref="PipelineBootstrap"/>
+    /// and returns the post-mutation document; the persister handles round-tripping
+    /// to / from the <see cref="Pipeline.ConfigJson"/> string.
+    /// </summary>
+    Task MutateAsync(
+        TenantId tenantId,
+        PipelineId pipelineId,
+        Func<PipelineBootstrap, PipelineBootstrap> mutator,
+        CancellationToken ct);
 }

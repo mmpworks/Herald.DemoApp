@@ -21,13 +21,13 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// <param name="Features">Feature flags the running edition advertises (e.g. <c>"multi-tenant"</c>, <c>"audit-chain"</c>).</param>
 /// <param name="PaidSurfacesAvailable">When true, the Dashboard renders the Pro/Enterprise composition.</param>
 public sealed record EditionCapabilities(
- string Edition,
- IReadOnlyList<string> Features,
- bool PaidSurfacesAvailable)
+    string Edition,
+    IReadOnlyList<string> Features,
+    bool PaidSurfacesAvailable)
 {
- /// <summary>The Community-edition default — what an unlicensed install advertises.</summary>
- public static EditionCapabilities Community { get; } = new(
- Edition: "Community",
- Features: new[] { "pipeline-edit", "sink-catalog", "live-log-feed" },
- PaidSurfacesAvailable: false);
+    /// <summary>The Community-edition default — what an unlicensed install advertises.</summary>
+    public static EditionCapabilities Community { get; } = new(
+        Edition: "Community",
+        Features: new[] { "pipeline-edit", "sink-catalog", "live-log-feed" },
+        PaidSurfacesAvailable: false);
 }

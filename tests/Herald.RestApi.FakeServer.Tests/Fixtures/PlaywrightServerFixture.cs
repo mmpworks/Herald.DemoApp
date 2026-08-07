@@ -37,126 +37,126 @@ namespace Herald.RestApi.FakeServer.Tests.Fixtures;
 /// </remarks>
 public sealed class PlaywrightServerFixture : IAsyncDisposable
 {
- private readonly IHost _host;
- private readonly string _dataRoot;
+    private readonly IHost _host;
+    private readonly string _dataRoot;
 
- /// <summary>The base URL the host is listening on (e.g. <c>http://localhost:12345</c>).</summary>
- public string BaseUrl { get; }
+    /// <summary>The base URL the host is listening on (e.g. <c>http://localhost:12345</c>).</summary>
+    public string BaseUrl { get; }
 
- /// <summary>True when the SPA static files were found and are being served.</summary>
- public bool HasSpa { get; }
+    /// <summary>True when the SPA static files were found and are being served.</summary>
+    public bool HasSpa { get; }
 
- public PlaywrightServerFixture()
- {
- _dataRoot = Path.Combine(
- Path.GetTempPath(),
- "herald-e2e-test-" + Guid.NewGuid().ToString("N"));
- Directory.CreateDirectory(_dataRoot);
+    public PlaywrightServerFixture()
+    {
+        _dataRoot = Path.Combine(
+            Path.GetTempPath(),
+            "herald-e2e-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_dataRoot);
 
- var port = FindFreePort();
- BaseUrl = $"http://localhost:{port}";
+        var port = FindFreePort();
+        BaseUrl = $"http://localhost:{port}";
 
- var spaRoot = ResolveSpaRoot();
- HasSpa = spaRoot is not null;
+        var spaRoot = ResolveSpaRoot();
+        HasSpa = spaRoot is not null;
 
- var builder = new HostBuilder()
- .ConfigureWebHost(web =>
- {
- web.UseKestrel(k => k.Listen(IPAddress.Loopback, port));
- web.ConfigureServices(services =>
- {
- services.AddHeraldFakeServer(opts =>
- {
- opts.EnableDemoMode = true;
- opts.Demo.EnableSyntheticLogFeed = false;
- opts.Demo.PrintStartupBanner = false;
- opts.Demo.LiveViewerDataDirectory =
- Path.Combine(_dataRoot, "live-viewer");
- opts.Demo.PipelineConfigDataDirectory =
- Path.Combine(_dataRoot, "pipelines");
- });
- services.AddRouting();
- });
- web.Configure(app =>
- {
- app.UseExceptionHandler();
+        var builder = new HostBuilder()
+            .ConfigureWebHost(web =>
+            {
+                web.UseKestrel(k => k.Listen(IPAddress.Loopback, port));
+                web.ConfigureServices(services =>
+                {
+                    services.AddHeraldFakeServer(opts =>
+                    {
+                        opts.EnableDemoMode = true;
+                        opts.Demo.EnableSyntheticLogFeed = false;
+                        opts.Demo.PrintStartupBanner = false;
+                        opts.Demo.LiveViewerDataDirectory =
+                            Path.Combine(_dataRoot, "live-viewer");
+                        opts.Demo.PipelineConfigDataDirectory =
+                            Path.Combine(_dataRoot, "pipelines");
+                    });
+                    services.AddRouting();
+                });
+                web.Configure(app =>
+                {
+                    app.UseExceptionHandler();
 
- // Serve SPA static files when found.
- if (spaRoot is not null)
- {
- var fileProvider = new PhysicalFileProvider(
- Path.GetFullPath(spaRoot));
- app.UseDefaultFiles(new DefaultFilesOptions
- {
- FileProvider = fileProvider,
- DefaultFileNames = { "index.html", "Dashboard.html" },
- });
- app.UseStaticFiles(new StaticFileOptions
- {
- FileProvider = fileProvider,
- });
- }
+                    // Serve SPA static files when found.
+                    if (spaRoot is not null)
+                    {
+                        var fileProvider = new PhysicalFileProvider(
+                            Path.GetFullPath(spaRoot));
+                        app.UseDefaultFiles(new DefaultFilesOptions
+                        {
+                            FileProvider = fileProvider,
+                            DefaultFileNames = { "index.html", "Dashboard.html" },
+                        });
+                        app.UseStaticFiles(new StaticFileOptions
+                        {
+                            FileProvider = fileProvider,
+                        });
+                    }
 
- app.UseAuthentication();
- app.UseAuthorization();
- app.UseRouting();
- app.UseEndpoints(endpoints => endpoints.MapHeraldFakeServer());
- });
- });
+                    app.UseAuthentication();
+                    app.UseAuthorization();
+                    app.UseRouting();
+                    app.UseEndpoints(endpoints => endpoints.MapHeraldFakeServer());
+                });
+            });
 
- _host = builder.Build();
- _host.Start();
- }
+        _host = builder.Build();
+        _host.Start();
+    }
 
- /// <inheritdoc/>
- public async ValueTask DisposeAsync()
- {
- await _host.StopAsync().ConfigureAwait(false);
- _host.Dispose();
- try
- {
- Directory.Delete(_dataRoot, recursive: true);
- }
- catch (IOException) { }
- catch (UnauthorizedAccessException) { }
- }
+    /// <inheritdoc/>
+    public async ValueTask DisposeAsync()
+    {
+        await _host.StopAsync().ConfigureAwait(false);
+        _host.Dispose();
+        try
+        {
+            Directory.Delete(_dataRoot, recursive: true);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
 
- /// <summary>Finds a free TCP port by binding to port 0 and reading the assigned port.</summary>
- private static int FindFreePort()
- {
- using var listener = new TcpListener(IPAddress.Loopback, 0);
- listener.Start();
- var port = ((IPEndPoint)listener.LocalEndpoint).Port;
- listener.Stop();
- return port;
- }
+    /// <summary>Finds a free TCP port by binding to port 0 and reading the assigned port.</summary>
+    private static int FindFreePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
+    }
 
- /// <summary>
- /// Probes well-known relative paths for the built Dashboard SPA. Returns
- /// the absolute path when found, or null.
- /// </summary>
- private static string? ResolveSpaRoot()
- {
- // The built Vue SPA lives at Modules/Dashboard/wwwroot/ inside the
- // Herald umbrella repo. From the test project's working directory
- // (usually the repo root or the test's bin/), try the canonical
- // absolute path first, then relative probes.
- string[] candidates =
- [
- @"E:\dev\Herald\Modules\Dashboard\wwwroot",
- Path.Combine(Environment.CurrentDirectory, @"..\..\..\..\..\herald\Modules\Dashboard\wwwroot"),
- Path.Combine(Environment.CurrentDirectory, @"..\..\..\..\..\..\herald\Modules\Dashboard\wwwroot"),
- ];
+    /// <summary>
+    /// Probes well-known relative paths for the built Dashboard SPA. Returns
+    /// the absolute path when found, or null.
+    /// </summary>
+    private static string? ResolveSpaRoot()
+    {
+        // The built Vue SPA lives at Modules/Dashboard/wwwroot/ inside the
+        // Herald umbrella repo. From the test project's working directory
+        // (usually the repo root or the test's bin/), try the canonical
+        // absolute path first, then relative probes.
+        string[] candidates =
+        [
+            @"E:\dev\Herald\Modules\Dashboard\wwwroot",
+            Path.Combine(Environment.CurrentDirectory, @"..\..\..\..\..\herald\Modules\Dashboard\wwwroot"),
+            Path.Combine(Environment.CurrentDirectory, @"..\..\..\..\..\..\herald\Modules\Dashboard\wwwroot"),
+        ];
 
- foreach (var candidate in candidates)
- {
- var full = Path.GetFullPath(candidate);
- if (File.Exists(Path.Combine(full, "index.html")))
- {
- return full;
- }
- }
+        foreach (var candidate in candidates)
+        {
+            var full = Path.GetFullPath(candidate);
+            if (File.Exists(Path.Combine(full, "index.html")))
+            {
+                return full;
+            }
+        }
 
- return null;
- }
+        return null;
+    }
 }

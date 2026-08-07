@@ -30,18 +30,18 @@ namespace Herald.RestApi.FakeServer;
 /// </remarks>
 internal sealed class WaitingLicenseActivation : ILicenseActivation
 {
- private const string WaitingMessage =
- "This server has no demo credential configured, so it stays in the waiting state. " +
- "The Community demo runs single-tenant with no license required.";
+    private const string WaitingMessage =
+        "This server has no demo credential configured, so it stays in the waiting state. " +
+        "The Community demo runs single-tenant with no license required.";
 
- /// <summary>Always <see langword="null"/> — this host never activates a license.</summary>
- public LicenseSnapshot? ActiveLicense => null;
+    /// <summary>Always <see langword="null"/> — this host never activates a license.</summary>
+    public LicenseSnapshot? ActiveLicense => null;
 
- /// <summary>
- /// Always returns <see cref="ActivationOutcome.NotConfigured(string)"/>: with no
- /// verifier, no submitted token can be accepted. The endpoint maps this to a clean
- /// 4xx so the SPA shows the waiting message rather than a stack trace.
- /// </summary>
- public ActivationOutcome Activate(string token) =>
- ActivationOutcome.NotConfigured(WaitingMessage);
+    /// <summary>
+    /// Always returns <see cref="ActivationOutcome.NotConfigured(string)"/>: with no
+    /// verifier, no submitted token can be accepted. The endpoint maps this to a clean
+    /// 4xx so the SPA shows the waiting message rather than a stack trace.
+    /// </summary>
+    public ActivationOutcome Activate(string token) =>
+        ActivationOutcome.NotConfigured(WaitingMessage);
 }

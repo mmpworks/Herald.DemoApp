@@ -28,33 +28,33 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal interface IPipelineRebuildCoordinator
 {
- /// <summary>
- /// Invoked by <see cref="IPipelineConfigPersister"/> after a successful
- /// mutation. Implementations decide whether the diff demands a pipeline
- /// rebuild + swap. Awaited under the persister's per-pipeline gate so a
- /// concurrent second mutation cannot observe a half-applied swap.
- /// </summary>
- Task OnBootstrapMutatedAsync(
- TenantId tenantId,
- PipelineId pipelineId,
- PipelineBootstrap before,
- PipelineBootstrap after,
- CancellationToken ct);
+    /// <summary>
+    /// Invoked by <see cref="IPipelineConfigPersister"/> after a successful
+    /// mutation. Implementations decide whether the diff demands a pipeline
+    /// rebuild + swap. Awaited under the persister's per-pipeline gate so a
+    /// concurrent second mutation cannot observe a half-applied swap.
+    /// </summary>
+    Task OnBootstrapMutatedAsync(
+        TenantId tenantId,
+        PipelineId pipelineId,
+        PipelineBootstrap before,
+        PipelineBootstrap after,
+        CancellationToken ct);
 
- /// <summary>
- /// Invoked after a pipeline is deleted through the admin CRUD surface.
- /// Implementations tear down the live pipeline for that tenant so no
- /// further drained event reaches a pipeline the operator removed. The
- /// other tenants' pipelines are untouched.
- /// </summary>
- /// <remarks>
- /// Symmetric with <see cref="OnBootstrapMutatedAsync"/>: a config mutation
- /// rebuilds the tenant's live pipeline, a delete removes it. Both route the
- /// admin-surface change to its live-runtime effect through this one seam, so
- /// the admin decorator never reaches into the live host directly.
- /// </remarks>
- Task OnPipelineDeletedAsync(
- TenantId tenantId,
- PipelineId pipelineId,
- CancellationToken ct);
+    /// <summary>
+    /// Invoked after a pipeline is deleted through the admin CRUD surface.
+    /// Implementations tear down the live pipeline for that tenant so no
+    /// further drained event reaches a pipeline the operator removed. The
+    /// other tenants' pipelines are untouched.
+    /// </summary>
+    /// <remarks>
+    /// Symmetric with <see cref="OnBootstrapMutatedAsync"/>: a config mutation
+    /// rebuilds the tenant's live pipeline, a delete removes it. Both route the
+    /// admin-surface change to its live-runtime effect through this one seam, so
+    /// the admin decorator never reaches into the live host directly.
+    /// </remarks>
+    Task OnPipelineDeletedAsync(
+        TenantId tenantId,
+        PipelineId pipelineId,
+        CancellationToken ct);
 }

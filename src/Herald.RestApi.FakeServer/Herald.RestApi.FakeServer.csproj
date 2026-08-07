@@ -3,13 +3,17 @@
     <!--
       The package ships in the canonical Herald.RestApi.FakeServer namespace.
       AssemblyName matches the PackageId so consumers reach for the obvious using directive.
-      The library targets net8.0 and pulls the ASP.NET Core framework via FrameworkReference.
+
+      The library targets net8.0 and pulls the ASP.NET Core framework via FrameworkReference so
+      consumer apps don't need to add Microsoft.AspNetCore.App.Ref. This is the same shape
+      Herald.RestApi.Host uses for the same reason — a class-library that hands the consumer
+      mapping helpers without forcing them to switch to Microsoft.NET.Sdk.Web.
     -->
     <RootNamespace>Herald.RestApi.FakeServer</RootNamespace>
     <AssemblyName>Herald.RestApi.FakeServer</AssemblyName>
     <PackageId>Herald.RestApi.FakeServer</PackageId>
-    <Version>0.12.10</Version>
-    <Description>Herald.RestApi.FakeServer — in-memory, no-auth REST API server that composes the Herald.RestApi.* in-memory doubles into a hosted ASP.NET Core app. Use as a target for Live Viewer development, marketing demos, and as a reference implementation when porting customer Hosts to the Herald.RestApi contracts.</Description>
+    <Version>0.1.0-alpha.1</Version>
+    <Description>Herald.RestApi.FakeServer — in-memory, no-auth REST API server that composes the Herald.RestApi.* in-memory doubles into a hosted ASP.NET Core app. Use as a target for Dashboard development, marketing demos, and as a reference implementation when porting customer Hosts to the Herald.RestApi contracts.</Description>
 
     <Authors>Steven Muchow</Authors>
     <Company>MMPWorks LLC</Company>
@@ -21,12 +25,14 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 
     <!--
+      2026-06-03 (Max): Deliberate consent for the external-event-injection path.
       The DemoApp's loopback ingest (POST /api/logs/incoming -> AllowExternalEventInjection())
       IS the demo: outside producers push pre-built events through the injection path so the
-      Live Viewer shows real cross-process traffic. Herald.OSS analyzer HRLD0060 requires the
-      consumer to acknowledge that injected events bypass redaction, factory stamping,
-      enrichment, and template rendering. This project owns that acknowledgment because the
-      demo vets its own synthetic + loopback content. See docs/legal/DISCLAIMERS.md.
+      Live Viewer shows real cross-process traffic. Herald.OSS 0.12.8 ships analyzer HRLD0060,
+      which requires the consumer to acknowledge that injected events bypass redaction, factory
+      stamping, enrichment, and template rendering. This project owns that acknowledgment because
+      the demo vets its own synthetic + loopback content. See docs/legal/DISCLAIMERS.md.
+      Without this, the released-package build (HeraldDemoAppReleaseRef=true) fails HRLD0060.
     -->
     <HeraldAllowExternalInjection>true</HeraldAllowExternalInjection>
   </PropertyGroup>
@@ -37,24 +43,93 @@
 
   <ItemGroup>
     <!--
-      OSS standalone: every Herald dependency resolves from published NuGet packages
-      (versions centrally pinned in Directory.Packages.props). Community contract surface
-      only — the demo composes Contracts + Testing for the interfaces, the Host package for
-      endpoint mapping + SSE buffer, and the bearer-auth package's static-principal handler
-      so the no-auth demo path stays inside the supported auth-pipeline shape. The Enterprise
-      contract types the demo touches arrive transitively through Herald.RestApi.Host (those
-      contracts are pure DTO/interface shapes, Apache-2.0). The license-activation seam binds
-      ONLY MMP.Licensing.Contracts (the verify-and-read public side of the IP boundary — no
-      engine, no NSec, no minter), shipping the WaitingLicenseActivation stub.
+      Reference the sibling Herald.RestApi repository directly. When the alpha packages are
+      published to NuGet.org we flip these to PackageReference. The composition surface is
+      unchanged either way: we depend on Contracts + Testing for every interface, plus the
+      Host package for the existing endpoint mapping + SSE buffer, plus the bearer auth
+      package's static-principal handler so the no-auth demo path stays inside the supported
+      auth-pipeline shape rather than a one-off middleware.
     -->
-    <PackageReference Include="Herald.OSS" />
-    <PackageReference Include="Herald.RestApi.Contracts" />
-    <PackageReference Include="Herald.RestApi.Contracts.Testing" />
-    <PackageReference Include="Herald.RestApi.Auth.Bearer" />
-    <PackageReference Include="Herald.RestApi.Host" />
-    <PackageReference Include="MMP.Herald.Sinks.HttpJson" />
-    <PackageReference Include="MMP.Herald.Sinks.Loki" />
-    <PackageReference Include="MMP.Licensing.Contracts" />
+    <!-- OSS closure: Community contracts only. The Enterprise contract surface
+         (Herald.RestApi.Contracts.Enterprise + .Enterprise.Testing) is dropped from the
+         OSS host — the Community demo never exposes the Enterprise interfaces, and shipping
+         that DLL in the OSS package leaks paid surface. A paid host adds them back. -->
+    <ProjectReference Include="..\..\..\Herald.RestApi\src\Herald.RestApi.Contracts\Herald.RestApi.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\Herald.RestApi\src\Herald.RestApi.Contracts.Testing\Herald.RestApi.Contracts.Testing.csproj" />
+    <ProjectReference Include="..\..\..\Herald.RestApi\src\Herald.RestApi.Auth.Bearer\Herald.RestApi.Auth.Bearer.csproj" />
+    <ProjectReference Include="..\..\..\Herald.RestApi\src\Herald.RestApi.Host\Herald.RestApi.Host.csproj" />
+    <!-- 2026-05-23: dashboard-push — link the real Herald.OSS so the future secondary-data-port
+         wiring can read pipeline/sink health back through the FakeServer per the OSS scope rules
+         (project_oss_dashboard_scope_rules, 2026-05-23). No code consumes Herald.OSS yet; the
+         ProjectReference is the placeholder for the follow-up work.
+
+         2026-05-30 (Max): Herald.OSS binding is now release-aware so the published
+         Herald.DemoApp tool bundles the RELEASED Herald.OSS package, not whatever the
+         sibling /e/dev/Herald.OSS working tree happens to be on. Local dev (flag off)
+         keeps the live sibling ProjectReference so a Herald.OSS edit shows up in the
+         demo immediately. A release pack passes HeraldDemoAppReleaseRef=true on the
+         command line (see samples/DemoApp/README.md release-build section) and binds the
+         Herald.OSS NuGet package pinned at HeraldDemoAppCoreVersion. This is the single
+         runtime Herald.OSS copy that lands
+         in the tool's publish output; the sink and licensing references below carry no
+         runtime Herald.OSS of their own (sinks ExcludeAssets=runtime; licensing rides
+         the same release switch), so the whole process keeps ONE Herald.OSS identity. -->
+    <ProjectReference Include="..\..\..\Herald.OSS\Herald.OSS.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' != 'true'" />
+    <!-- Version comes from this repo's Directory.Packages.props (CPM); kept in
+         lockstep with HeraldDemoAppCoreVersion. -->
+    <PackageReference Include="Herald.OSS"
+                      Condition="'$(HeraldDemoAppReleaseRef)' == 'true'" />
+    <!-- 2026-05-24: real-pipeline architecture — HttpJsonLogSink is the second
+         sink in the LivePipelineHost wiring, posting NDJSON loopback to
+         /api/logs/sse-publish. The sink is opt-in (no auto-register), so the
+         FakeServer references the sibling project and registers its provider
+         per-builder via PipelineBootstrapToBuilder. -->
+    <ProjectReference Include="..\..\..\herald\Modules\Herald.Sinks\src\Herald.Sinks.HttpJson\Herald.Sinks.HttpJson.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' != 'true'" />
+    <!-- Release: bind the sink against the SAME released Herald.OSS package the tool
+         bundles, so the sink's compiled Herald.OSS assembly version matches the
+         runtime copy (self-contained tool has no binding redirects). -->
+    <ProjectReference Include="..\..\..\herald\Modules\Herald.Sinks\src\Herald.Sinks.HttpJson\Herald.Sinks.HttpJson.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' == 'true'"
+                      AdditionalProperties="HeraldSinkForcePackageRef=true;HeraldSinkForcePackageVersion=$(HeraldDemoAppCoreVersion)" />
+    <!-- 2026-05-26: Loki data-plane wire — the control plane could already add/configure/
+         set-live a `loki` sink, but ApplyOneSink had no mapping so a live loki sink degraded
+         to unavailable and never emitted. Referencing Herald.Sinks.Loki makes
+         LokiLogSinkProvider loadable; SinkKindRegistry registers it on demand and routes the
+         `loki` kind through it. This is the sink-side mirror of the ingest decoder table —
+         adding a kind is a registry entry, not a switch arm. -->
+    <ProjectReference Include="..\..\..\herald\Modules\Herald.Sinks\src\Herald.Sinks.Loki\Herald.Sinks.Loki.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' != 'true'" />
+    <ProjectReference Include="..\..\..\herald\Modules\Herald.Sinks\src\Herald.Sinks.Loki\Herald.Sinks.Loki.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' == 'true'"
+                      AdditionalProperties="HeraldSinkForcePackageRef=true;HeraldSinkForcePackageVersion=$(HeraldDemoAppCoreVersion)" />
+    <!-- 2026-06-03 (Max): license-activation wiring — the OSS host composes the
+         OSS-safe ILicenseActivation seam (POST /api/system/license/activate) and ships
+         the WaitingLicenseActivation stub. It references ONLY MMP.Licensing.Contracts
+         (the verify-and-read PUBLIC side of the IP boundary — no NSec, no minter, no v2
+         wire format). The MMP.Licensing engine ProjectReference is DROPPED: with no
+         engine in the closure, the OSS package carries no engine IL, no NSec.Cryptography,
+         and no libsodium native blobs. A paid host adds the engine back and registers
+         LicenseActivationService against the same interface.
+
+         Herald.OSS IDENTITY: HeraldLicensingForkCoreRef=true keeps the Contracts assembly
+         binding the SAME /e/dev/Herald.OSS fork project the FakeServer + sinks bind, so
+         the process keeps one Herald.OSS identity. The property flows in via
+         AdditionalProperties and affects only this reference graph; the umbrella's own
+         build and the published MMP.Licensing.Contracts package are untouched. -->
+    <!-- Local-dev binding (flag off): Contracts binds the sibling Herald.OSS fork. -->
+    <ProjectReference Include="..\..\..\herald\Modules\Herald.Licensing\contracts\MMP.Licensing.Contracts.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' != 'true'"
+                      SetTargetFramework="TargetFramework=net8.0"
+                      AdditionalProperties="HeraldLicensingForkCoreRef=true" />
+
+    <!-- Release binding (flag on): Contracts resolves Herald.OSS from its own
+         PackageReference path, pinned to the same HeraldDemoAppCoreVersion. -->
+    <ProjectReference Include="..\..\..\herald\Modules\Herald.Licensing\contracts\MMP.Licensing.Contracts.csproj"
+                      Condition="'$(HeraldDemoAppReleaseRef)' == 'true'"
+                      SetTargetFramework="TargetFramework=net8.0"
+                      AdditionalProperties="HeraldCoreVersion=$(HeraldDemoAppCoreVersion)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -63,9 +138,12 @@
 
   <ItemGroup>
     <!--
-      The advertised sink catalog ships embedded in the assembly so the DemoApp tool package
-      carries it with no external-file dependency. DemoSeeder.SeedSinkCatalog reads it via
-      GetManifestResourceStream. LogicalName pins a stable resource id.
+      The 86-sink advertised catalog ships embedded in the assembly so the DemoApp's
+      `dotnet tool install` package carries it with no external-file dependency.
+      DemoSeeder.SeedSinkCatalog reads it via GetManifestResourceStream. The file is the
+      harvested, CI-validated single source of truth (each sink's CAPABILITY.yaml config.kind
+      cross-checked against the provider's SinkKind literal); copied from docs/ at build prep.
+      LogicalName pins a stable resource id independent of folder layout.
     -->
     <EmbeddedResource Include="Seeds\sink-catalog-manifest.json">
       <LogicalName>Herald.RestApi.FakeServer.Seeds.sink-catalog-manifest.json</LogicalName>

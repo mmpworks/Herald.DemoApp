@@ -35,65 +35,65 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal sealed class DemoModeTagger
 {
- /// <summary>Canonical watermark property name. Pairs with <see cref="DemoTier"/>.</summary>
- public const string LicenseTierField = "LicenseTier";
+    /// <summary>Canonical watermark property name. Pairs with <see cref="DemoTier"/>.</summary>
+    public const string LicenseTierField = "LicenseTier";
 
- /// <summary>The watermark value the licensing engine defines for any Demo* state.</summary>
- public const string DemoTier = "Demo";
+    /// <summary>The watermark value the licensing engine defines for any Demo* state.</summary>
+    public const string DemoTier = "Demo";
 
- /// <summary>Source-discriminator property name. Carries the demo-source name.</summary>
- public const string LicenseDemoSourceField = "LicenseDemoSource";
+    /// <summary>Source-discriminator property name. Carries the demo-source name.</summary>
+    public const string LicenseDemoSourceField = "LicenseDemoSource";
 
- /// <summary>
- /// The default demo-source name — an explicitly-issued Demo license. Matches the
- /// engine's <c>DemoModeSource.IssuedDemo</c> name so the wire value is identical
- /// whether the tag came from this drain-side tagger or the paid hot-path enricher.
- /// </summary>
- public const string IssuedDemoSource = "IssuedDemo";
+    /// <summary>
+    /// The default demo-source name — an explicitly-issued Demo license. Matches the
+    /// engine's <c>DemoModeSource.IssuedDemo</c> name so the wire value is identical
+    /// whether the tag came from this drain-side tagger or the paid hot-path enricher.
+    /// </summary>
+    public const string IssuedDemoSource = "IssuedDemo";
 
- /// <summary>A tagger that does nothing — the non-demo, license-activated-as-paid path.</summary>
- public static DemoModeTagger Inactive { get; } = new(active: false, IssuedDemoSource);
+    /// <summary>A tagger that does nothing — the non-demo, license-activated-as-paid path.</summary>
+    public static DemoModeTagger Inactive { get; } = new(active: false, IssuedDemoSource);
 
- private readonly bool _active;
- private readonly string _sourceName;
+    private readonly bool _active;
+    private readonly string _sourceName;
 
- private DemoModeTagger(bool active, string sourceName)
- {
- _active = active;
- _sourceName = sourceName;
- }
+    private DemoModeTagger(bool active, string sourceName)
+    {
+        _active = active;
+        _sourceName = sourceName;
+    }
 
- /// <summary>
- /// Builds an active tagger for the given demo-source name. The DemoApp's issued
- /// demo token yields <see cref="IssuedDemoSource"/>.
- /// </summary>
- public static DemoModeTagger For(string sourceName) => new(active: true, sourceName);
+    /// <summary>
+    /// Builds an active tagger for the given demo-source name. The DemoApp's issued
+    /// demo token yields <see cref="IssuedDemoSource"/>.
+    /// </summary>
+    public static DemoModeTagger For(string sourceName) => new(active: true, sourceName);
 
- /// <summary>True when this tagger stamps the watermark.</summary>
- public bool IsActive => _active;
+    /// <summary>True when this tagger stamps the watermark.</summary>
+    public bool IsActive => _active;
 
- /// <summary>
- /// Returns <paramref name="logEvent"/> with the demo watermark appended, or the
- /// same event unchanged when this tagger is inactive. Never mutates the input.
- /// </summary>
- public LogEvent Tag(LogEvent logEvent)
- {
- if (!_active)
- {
- return logEvent;
- }
+    /// <summary>
+    /// Returns <paramref name="logEvent"/> with the demo watermark appended, or the
+    /// same event unchanged when this tagger is inactive. Never mutates the input.
+    /// </summary>
+    public LogEvent Tag(LogEvent logEvent)
+    {
+        if (!_active)
+        {
+            return logEvent;
+        }
 
- // Append the two watermark properties onto a fresh array so the inbound
- // event's Properties stay untouched (records share the reference otherwise).
- var source = logEvent.Properties;
- var stamped = new LogProperty[source.Count + 2];
- for (var i = 0; i < source.Count; i++)
- {
- stamped[i] = source[i];
- }
- stamped[source.Count] = new LogProperty(LicenseTierField, DemoTier);
- stamped[source.Count + 1] = new LogProperty(LicenseDemoSourceField, _sourceName);
+        // Append the two watermark properties onto a fresh array so the inbound
+        // event's Properties stay untouched (records share the reference otherwise).
+        var source = logEvent.Properties;
+        var stamped = new LogProperty[source.Count + 2];
+        for (var i = 0; i < source.Count; i++)
+        {
+            stamped[i] = source[i];
+        }
+        stamped[source.Count] = new LogProperty(LicenseTierField, DemoTier);
+        stamped[source.Count + 1] = new LogProperty(LicenseDemoSourceField, _sourceName);
 
- return logEvent with { Properties = stamped };
- }
+        return logEvent with { Properties = stamped };
+    }
 }

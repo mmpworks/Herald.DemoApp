@@ -11,17 +11,17 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </summary>
 internal static class EditionCapabilityEndpoints
 {
- internal static IEndpointRouteBuilder MapEditionCapabilityEndpoints(this IEndpointRouteBuilder app)
- {
- // Read through the mutable holder so the boot probe the SPA re-runs on every
- // reload reflects the CURRENT edition. Before activation that is Community
- // (paidSurfacesAvailable:false → the locked gate); after a successful
- // activation it is the activated Pro envelope (paidSurfacesAvailable:true),
- // so a reload of the same process stays unlocked.
- app.MapGet("/api/system/edition-capabilities", (EditionCapabilityState edition) =>
- Results.Ok(edition.Current))
- .WithTags("System");
+    internal static IEndpointRouteBuilder MapEditionCapabilityEndpoints(this IEndpointRouteBuilder app)
+    {
+        // Read through the mutable holder so the boot probe the SPA re-runs on every
+        // reload reflects the CURRENT edition. Before activation that is Community
+        // (paidSurfacesAvailable:false → the locked gate); after a successful
+        // activation it is the activated Pro envelope (paidSurfacesAvailable:true),
+        // so a reload of the same process stays unlocked.
+        app.MapGet("/api/system/edition-capabilities", (EditionCapabilityState edition) =>
+            Results.Ok(edition.Current))
+            .WithTags("System");
 
- return app;
- }
+        return app;
+    }
 }

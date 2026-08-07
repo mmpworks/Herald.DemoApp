@@ -29,20 +29,20 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 internal static class StorageJsonOptions
 {
- /// <summary>
- /// Builds a chrome-file-safe options instance by cloning the supplied wire
- /// options and clearing the dictionary-key policy.
- /// </summary>
- public static JsonSerializerOptions ForStorage(JsonSerializerOptions wireOptions)
- {
- System.ArgumentNullException.ThrowIfNull(wireOptions);
- // JsonSerializerOptions's copy constructor preserves the converters list,
- // naming policies, ignore-null, etc. We then clear the dictionary-key policy
- // so operator-typed dictionary keys round-trip verbatim.
- var copy = new JsonSerializerOptions(wireOptions)
- {
- DictionaryKeyPolicy = null,
- };
- return copy;
- }
+    /// <summary>
+    /// Builds a chrome-file-safe options instance by cloning the supplied wire
+    /// options and clearing the dictionary-key policy.
+    /// </summary>
+    public static JsonSerializerOptions ForStorage(JsonSerializerOptions wireOptions)
+    {
+        System.ArgumentNullException.ThrowIfNull(wireOptions);
+        // JsonSerializerOptions's copy constructor preserves the converters list,
+        // naming policies, ignore-null, etc. We then clear the dictionary-key policy
+        // so operator-typed dictionary keys round-trip verbatim.
+        var copy = new JsonSerializerOptions(wireOptions)
+        {
+            DictionaryKeyPolicy = null,
+        };
+        return copy;
+    }
 }

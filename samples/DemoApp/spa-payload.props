@@ -14,7 +14,7 @@
         dotnet pack -p:SpaSourceRoot=/path/to/Live Viewer/
   -->
   <PropertyGroup>
-    <SpaSourceRoot Condition="'$(SpaSourceRoot)' == ''">$(MSBuildThisFileDirectory)..\..\spa-src\</SpaSourceRoot>
+    <SpaSourceRoot Condition="'$(SpaSourceRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\Herald\Modules\Dashboard\ClaudeDesign\Live Viewer\</SpaSourceRoot>
     <!-- Destination folder name next to the entry assembly + inside the tool payload. -->
     <SpaPayloadFolder>spa</SpaPayloadFolder>
   </PropertyGroup>
@@ -76,7 +76,7 @@
       <Pack>false</Pack>
     </Content>
 
-    <!-- the Pro Admin SPA (the pro subfolder) is DROPPED from the OSS
+    <!-- 2026-06-03 (Max): the Pro Admin SPA (the pro subfolder) is DROPPED from the OSS
          DemoApp payload. The OSS host has no Pro path (no licensing engine, no minter), so
          the Pro two-tenant gate UI (pro-license-gate.jsx, pro-tenants.jsx, pro-api.jsx,
          pro-app.jsx, Pro Admin.html, pro-admin.css, demo-badge.jsx) has no consumer here

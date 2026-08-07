@@ -22,90 +22,90 @@ namespace Herald.RestApi.FakeServer.Storage;
 /// </remarks>
 public sealed class PipelineSinkInstanceStore
 {
- private readonly ConcurrentDictionary<(TenantId, PipelineId), List<SinkInstance>> _instances = new();
+    private readonly ConcurrentDictionary<(TenantId, PipelineId), List<SinkInstance>> _instances = new();
 
- /// <summary>
- /// Replaces the sink-instance list for the named pipeline. Sequential edits use the same
- /// (tenant, pipeline) key. The store does not enforce uniqueness on sink ids — callers
- /// supplying duplicates produce duplicates, matching the operator's pipeline.json semantics.
- /// </summary>
- public void Replace(TenantId tenantId, PipelineId pipelineId, IEnumerable<SinkInstance> sinks)
- {
- ArgumentNullException.ThrowIfNull(sinks);
- _instances[(tenantId, pipelineId)] = sinks.ToList();
- }
+    /// <summary>
+    /// Replaces the sink-instance list for the named pipeline. Sequential edits use the same
+    /// (tenant, pipeline) key. The store does not enforce uniqueness on sink ids — callers
+    /// supplying duplicates produce duplicates, matching the operator's pipeline.json semantics.
+    /// </summary>
+    public void Replace(TenantId tenantId, PipelineId pipelineId, IEnumerable<SinkInstance> sinks)
+    {
+        ArgumentNullException.ThrowIfNull(sinks);
+        _instances[(tenantId, pipelineId)] = sinks.ToList();
+    }
 
- /// <summary>Snapshot of the configured sinks for the pipeline. Empty list when none seeded.</summary>
- public IReadOnlyList<SinkInstance> SnapshotFor(TenantId tenantId, PipelineId pipelineId)
- {
- if (_instances.TryGetValue((tenantId, pipelineId), out var list))
- {
- lock (list)
- {
- return list.ToArray();
- }
- }
- return Array.Empty<SinkInstance>();
- }
+    /// <summary>Snapshot of the configured sinks for the pipeline. Empty list when none seeded.</summary>
+    public IReadOnlyList<SinkInstance> SnapshotFor(TenantId tenantId, PipelineId pipelineId)
+    {
+        if (_instances.TryGetValue((tenantId, pipelineId), out var list))
+        {
+            lock (list)
+            {
+                return list.ToArray();
+            }
+        }
+        return Array.Empty<SinkInstance>();
+    }
 
- /// <summary>
- /// True when the named (tenant, pipeline) has ever been seeded. Distinguishes "no sinks
- /// configured" from "pipeline not present" so the endpoint can return 404 vs empty array.
- /// </summary>
- public bool HasEntry(TenantId tenantId, PipelineId pipelineId) =>
- _instances.ContainsKey((tenantId, pipelineId));
+    /// <summary>
+    /// True when the named (tenant, pipeline) has ever been seeded. Distinguishes "no sinks
+    /// configured" from "pipeline not present" so the endpoint can return 404 vs empty array.
+    /// </summary>
+    public bool HasEntry(TenantId tenantId, PipelineId pipelineId) =>
+        _instances.ContainsKey((tenantId, pipelineId));
 
- /// <summary>
- /// Appends a new sink instance to the pipeline's list. Assigns no ordering
- /// guarantee — instances appear in insertion order. Returns the added instance
- /// for the endpoint to wrap in a 201 response.
- /// </summary>
- public SinkInstance Add(TenantId tenantId, PipelineId pipelineId, SinkInstance instance)
- {
- ArgumentNullException.ThrowIfNull(instance);
- var list = _instances.GetOrAdd((tenantId, pipelineId), static _ => new List<SinkInstance>());
- lock (list)
- {
- list.Add(instance);
- }
- return instance;
- }
+    /// <summary>
+    /// Appends a new sink instance to the pipeline's list. Assigns no ordering
+    /// guarantee — instances appear in insertion order. Returns the added instance
+    /// for the endpoint to wrap in a 201 response.
+    /// </summary>
+    public SinkInstance Add(TenantId tenantId, PipelineId pipelineId, SinkInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        var list = _instances.GetOrAdd((tenantId, pipelineId), static _ => new List<SinkInstance>());
+        lock (list)
+        {
+            list.Add(instance);
+        }
+        return instance;
+    }
 
- /// <summary>
- /// Replaces a sink instance in-place by <see cref="SinkInstance.Id"/>. Returns the
- /// updated instance, or null when no match was found (caller returns 404).
- /// </summary>
- public SinkInstance? Update(TenantId tenantId, PipelineId pipelineId, string sinkId, Func<SinkInstance, SinkInstance> mutator)
- {
- ArgumentNullException.ThrowIfNull(mutator);
- if (!_instances.TryGetValue((tenantId, pipelineId), out var list))
- {
- return null;
- }
- lock (list)
- {
- var idx = list.FindIndex(s => string.Equals(s.Id, sinkId, StringComparison.Ordinal));
- if (idx < 0) return null;
- list[idx] = mutator(list[idx]);
- return list[idx];
- }
- }
+    /// <summary>
+    /// Replaces a sink instance in-place by <see cref="SinkInstance.Id"/>. Returns the
+    /// updated instance, or null when no match was found (caller returns 404).
+    /// </summary>
+    public SinkInstance? Update(TenantId tenantId, PipelineId pipelineId, string sinkId, Func<SinkInstance, SinkInstance> mutator)
+    {
+        ArgumentNullException.ThrowIfNull(mutator);
+        if (!_instances.TryGetValue((tenantId, pipelineId), out var list))
+        {
+            return null;
+        }
+        lock (list)
+        {
+            var idx = list.FindIndex(s => string.Equals(s.Id, sinkId, StringComparison.Ordinal));
+            if (idx < 0) return null;
+            list[idx] = mutator(list[idx]);
+            return list[idx];
+        }
+    }
 
- /// <summary>
- /// Removes a sink instance by <see cref="SinkInstance.Id"/>. Returns true when the
- /// instance existed and was removed.
- /// </summary>
- public bool Remove(TenantId tenantId, PipelineId pipelineId, string sinkId)
- {
- if (!_instances.TryGetValue((tenantId, pipelineId), out var list))
- {
- return false;
- }
- lock (list)
- {
- return list.RemoveAll(s => string.Equals(s.Id, sinkId, StringComparison.Ordinal)) > 0;
- }
- }
+    /// <summary>
+    /// Removes a sink instance by <see cref="SinkInstance.Id"/>. Returns true when the
+    /// instance existed and was removed.
+    /// </summary>
+    public bool Remove(TenantId tenantId, PipelineId pipelineId, string sinkId)
+    {
+        if (!_instances.TryGetValue((tenantId, pipelineId), out var list))
+        {
+            return false;
+        }
+        lock (list)
+        {
+            return list.RemoveAll(s => string.Equals(s.Id, sinkId, StringComparison.Ordinal)) > 0;
+        }
+    }
 }
 
 /// <summary>
@@ -147,24 +147,24 @@ public sealed class PipelineSinkInstanceStore
 /// <param name="PackageVersion">NuGet package version that satisfies the missing reference; nullable.</param>
 /// <param name="Fields">Per-sink configuration fields the Dashboard renders in the DetailPanel.</param>
 public sealed record SinkInstance(
- string Id,
- string Name,
- string Kind,
- string SinkKind,
- string Icon,
- string Tier,
- string RunState,
- bool TestMode,
- string Domain,
- string Scope,
- bool Customised,
- bool? Registered,
- string Status,
- string Summary,
- int PerSecond,
- string? PackageId,
- string? PackageVersion,
- IReadOnlyList<SinkInstanceField> Fields);
+    string Id,
+    string Name,
+    string Kind,
+    string SinkKind,
+    string Icon,
+    string Tier,
+    string RunState,
+    bool TestMode,
+    string Domain,
+    string Scope,
+    bool Customised,
+    bool? Registered,
+    string Status,
+    string Summary,
+    int PerSecond,
+    string? PackageId,
+    string? PackageVersion,
+    IReadOnlyList<SinkInstanceField> Fields);
 
 /// <summary>
 /// One configuration field on a <see cref="SinkInstance"/>. Field-for-field match with the
@@ -182,13 +182,13 @@ public sealed record SinkInstance(
 /// <param name="Max">Maximum value for <c>"number"</c> fields.</param>
 /// <param name="Step">Step size for <c>"number"</c> fields.</param>
 public sealed record SinkInstanceField(
- string Id,
- string Kind,
- string Label,
- object? Value,
- IReadOnlyList<string>? Options = null,
- string? Help = null,
- string? Hint = null,
- double? Min = null,
- double? Max = null,
- double? Step = null);
+    string Id,
+    string Kind,
+    string Label,
+    object? Value,
+    IReadOnlyList<string>? Options = null,
+    string? Help = null,
+    string? Hint = null,
+    double? Min = null,
+    double? Max = null,
+    double? Step = null);

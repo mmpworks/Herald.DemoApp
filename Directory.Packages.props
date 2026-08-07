@@ -9,16 +9,7 @@
          (HeraldDemoAppReleaseRef=true). Local dev never restores this — it binds the
          sibling source. Kept in lockstep with HeraldDemoAppCoreVersion in
          Directory.Build.props. -->
-    <PackageVersion Include="Herald.OSS" Version="0.12.10" />
-    <!-- Published Herald.RestApi.* contract + host packages (OSS, Apache-2.0). -->
-    <PackageVersion Include="Herald.RestApi.Contracts" Version="0.12.10" />
-    <PackageVersion Include="Herald.RestApi.Contracts.Testing" Version="0.12.10" />
-    <PackageVersion Include="Herald.RestApi.Auth.Bearer" Version="0.12.10" />
-    <PackageVersion Include="Herald.RestApi.Host" Version="0.12.10" />
-    <!-- Published sinks + licensing contracts. -->
-    <PackageVersion Include="MMP.Herald.Sinks.HttpJson" Version="0.2.1" />
-    <PackageVersion Include="MMP.Herald.Sinks.Loki" Version="0.2.1" />
-    <PackageVersion Include="MMP.Licensing.Contracts" Version="2.3.2" />
+    <PackageVersion Include="Herald.OSS" Version="0.13.0" />
     <!-- Matches Herald.RestApi pins for ASP.NET Core + auth dependencies. -->
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.10" />

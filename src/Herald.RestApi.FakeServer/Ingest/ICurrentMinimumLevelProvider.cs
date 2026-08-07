@@ -21,12 +21,12 @@ namespace Herald.RestApi.FakeServer.Ingest;
 /// </remarks>
 internal interface ICurrentMinimumLevelProvider
 {
- /// <summary>
- /// The canonical Herald key (<c>info</c>, <c>warn</c>, ...) of the live
- /// minimum level. Never null/empty — falls back to a sane floor when no
- /// minimum is configured.
- /// </summary>
- string CurrentMinimumLevelKey { get; }
+    /// <summary>
+    /// The canonical Herald key (<c>info</c>, <c>warn</c>, ...) of the live
+    /// minimum level. Never null/empty — falls back to a sane floor when no
+    /// minimum is configured.
+    /// </summary>
+    string CurrentMinimumLevelKey { get; }
 }
 
 /// <summary>
@@ -39,59 +39,59 @@ internal interface ICurrentMinimumLevelProvider
 /// </summary>
 internal sealed class BootstrapCurrentMinimumLevelProvider : ICurrentMinimumLevelProvider
 {
- private readonly InMemoryTenantStore _store;
- private readonly DemoOptions _demo;
- private readonly JsonSerializerOptions _json;
+    private readonly InMemoryTenantStore _store;
+    private readonly DemoOptions _demo;
+    private readonly JsonSerializerOptions _json;
 
- // The hard fallback when the bootstrap names no minimum AND the store read
- // fails (boot race, malformed config). "info" is the conventional production
- // floor and keeps a level-less OTLP record visible without flooding the feed
- // with trace/debug.
- private const string DefaultFloorKey = LevelVocabulary.Info;
+    // The hard fallback when the bootstrap names no minimum AND the store read
+    // fails (boot race, malformed config). "info" is the conventional production
+    // floor and keeps a level-less OTLP record visible without flooding the feed
+    // with trace/debug.
+    private const string DefaultFloorKey = LevelVocabulary.Info;
 
- public BootstrapCurrentMinimumLevelProvider(
- InMemoryTenantStore store,
- IOptions<FakeServerOptions> options,
- JsonSerializerOptions json)
- {
- _store = store ?? throw new ArgumentNullException(nameof(store));
- ArgumentNullException.ThrowIfNull(options);
- _demo = options.Value.Demo;
- _json = json ?? throw new ArgumentNullException(nameof(json));
- }
+    public BootstrapCurrentMinimumLevelProvider(
+        InMemoryTenantStore store,
+        IOptions<FakeServerOptions> options,
+        JsonSerializerOptions json)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        ArgumentNullException.ThrowIfNull(options);
+        _demo = options.Value.Demo;
+        _json = json ?? throw new ArgumentNullException(nameof(json));
+    }
 
- public string CurrentMinimumLevelKey
- {
- get
- {
- var minName = ReadSeedMinimumNameOrNull();
- return string.IsNullOrWhiteSpace(minName)
- ? DefaultFloorKey
- : PipelineBootstrapToBuilder.NameToKey(minName);
- }
- }
+    public string CurrentMinimumLevelKey
+    {
+        get
+        {
+            var minName = ReadSeedMinimumNameOrNull();
+            return string.IsNullOrWhiteSpace(minName)
+                ? DefaultFloorKey
+                : PipelineBootstrapToBuilder.NameToKey(minName);
+        }
+    }
 
- // Reads MinimumLevel off the seed pipeline's stored config. Returns null on
- // any miss (unknown pipeline, empty config, malformed JSON) so the caller
- // applies the default floor instead of throwing on a hot decode path.
- private string? ReadSeedMinimumNameOrNull()
- {
- try
- {
- foreach (var pipeline in _store.SnapshotPipelines(_demo.SeedTenantId))
- {
- if (pipeline.Id != _demo.SeedPipelineId || string.IsNullOrWhiteSpace(pipeline.ConfigJson))
- {
- continue;
- }
- var bootstrap = JsonSerializer.Deserialize<PipelineBootstrap>(pipeline.ConfigJson, _json);
- return bootstrap?.MinimumLevel;
- }
- }
- catch (JsonException)
- {
- // Malformed config — fall back to the default floor.
- }
- return null;
- }
+    // Reads MinimumLevel off the seed pipeline's stored config. Returns null on
+    // any miss (unknown pipeline, empty config, malformed JSON) so the caller
+    // applies the default floor instead of throwing on a hot decode path.
+    private string? ReadSeedMinimumNameOrNull()
+    {
+        try
+        {
+            foreach (var pipeline in _store.SnapshotPipelines(_demo.SeedTenantId))
+            {
+                if (pipeline.Id != _demo.SeedPipelineId || string.IsNullOrWhiteSpace(pipeline.ConfigJson))
+                {
+                    continue;
+                }
+                var bootstrap = JsonSerializer.Deserialize<PipelineBootstrap>(pipeline.ConfigJson, _json);
+                return bootstrap?.MinimumLevel;
+            }
+        }
+        catch (JsonException)
+        {
+            // Malformed config — fall back to the default floor.
+        }
+        return null;
+    }
 }

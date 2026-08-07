@@ -29,73 +29,73 @@ namespace Herald.RestApi.FakeServer.Tests.Isolation;
 /// </remarks>
 internal sealed class PerTenantControllableSink : ILogger, ILoggerBridge
 {
- private readonly object _sync = new();
- private readonly List<LogEvent> _received = new();
+    private readonly object _sync = new();
+    private readonly List<LogEvent> _received = new();
 
- public PerTenantControllableSink(string tenant)
- {
- Tenant = tenant ?? throw new ArgumentNullException(nameof(tenant));
- }
+    public PerTenantControllableSink(string tenant)
+    {
+        Tenant = tenant ?? throw new ArgumentNullException(nameof(tenant));
+    }
 
- /// <summary>The tenant this sink belongs to — for clear assertion messages.</summary>
- public string Tenant { get; }
+    /// <summary>The tenant this sink belongs to — for clear assertion messages.</summary>
+    public string Tenant { get; }
 
- /// <summary>This sink IS the bridge — it bridges itself into the tenant's fan-out.</summary>
- public ILogger AsLogger() => this;
+    /// <summary>This sink IS the bridge — it bridges itself into the tenant's fan-out.</summary>
+    public ILogger AsLogger() => this;
 
- /// <summary>How many events this tenant's pipeline routed here.</summary>
- public int Count
- {
- get { lock (_sync) { return _received.Count; } }
- }
+    /// <summary>How many events this tenant's pipeline routed here.</summary>
+    public int Count
+    {
+        get { lock (_sync) { return _received.Count; } }
+    }
 
- /// <summary>A snapshot of every event received, in arrival order.</summary>
- public IReadOnlyList<LogEvent> Received
- {
- get { lock (_sync) { return _received.ToArray(); } }
- }
+    /// <summary>A snapshot of every event received, in arrival order.</summary>
+    public IReadOnlyList<LogEvent> Received
+    {
+        get { lock (_sync) { return _received.ToArray(); } }
+    }
 
- public void Log(LogEvent logEvent)
- {
- ArgumentNullException.ThrowIfNull(logEvent);
- lock (_sync) { _received.Add(logEvent); }
- }
+    public void Log(LogEvent logEvent)
+    {
+        ArgumentNullException.ThrowIfNull(logEvent);
+        lock (_sync) { _received.Add(logEvent); }
+    }
 
- /// <summary>Clears the capture so a test can assert on events after a specific point.</summary>
- public void Clear()
- {
- lock (_sync) { _received.Clear(); }
- }
+    /// <summary>Clears the capture so a test can assert on events after a specific point.</summary>
+    public void Clear()
+    {
+        lock (_sync) { _received.Clear(); }
+    }
 
- /// <summary>
- /// True when EVERY received event carries the demo watermark pair
- /// (<c>LicenseTier=Demo</c> + a <c>LicenseDemoSource</c>). The demo-tagging
- /// requirement is "every emitted event," so this asserts the universal, not the
- /// existential.
- /// </summary>
- public bool AllCarryDemoWatermark(string demoSource)
- {
- lock (_sync)
- {
- if (_received.Count == 0)
- {
- return false;
- }
- return _received.All(e => HasProperty(e, "LicenseTier", "Demo")
- && HasProperty(e, "LicenseDemoSource", demoSource));
- }
- }
+    /// <summary>
+    /// True when EVERY received event carries the demo watermark pair
+    /// (<c>LicenseTier=Demo</c> + a <c>LicenseDemoSource</c>). The demo-tagging
+    /// requirement is "every emitted event," so this asserts the universal, not the
+    /// existential.
+    /// </summary>
+    public bool AllCarryDemoWatermark(string demoSource)
+    {
+        lock (_sync)
+        {
+            if (_received.Count == 0)
+            {
+                return false;
+            }
+            return _received.All(e => HasProperty(e, "LicenseTier", "Demo")
+                                      && HasProperty(e, "LicenseDemoSource", demoSource));
+        }
+    }
 
- /// <summary>True when NO received event carries the demo watermark (the non-demo path).</summary>
- public bool NoneCarryDemoWatermark()
- {
- lock (_sync)
- {
- return _received.All(e => e.GetProperty("LicenseTier") is null);
- }
- }
+    /// <summary>True when NO received event carries the demo watermark (the non-demo path).</summary>
+    public bool NoneCarryDemoWatermark()
+    {
+        lock (_sync)
+        {
+            return _received.All(e => e.GetProperty("LicenseTier") is null);
+        }
+    }
 
- private static bool HasProperty(LogEvent e, string name, string expected) =>
- e.GetProperty(name) is { } prop
- && string.Equals(prop.Value?.ToString(), expected, StringComparison.Ordinal);
+    private static bool HasProperty(LogEvent e, string name, string expected) =>
+        e.GetProperty(name) is { } prop
+        && string.Equals(prop.Value?.ToString(), expected, StringComparison.Ordinal);
 }

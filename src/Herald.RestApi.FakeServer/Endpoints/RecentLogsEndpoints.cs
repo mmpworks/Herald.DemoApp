@@ -25,42 +25,42 @@ namespace Herald.RestApi.FakeServer.Endpoints;
 /// </summary>
 internal static class RecentLogsEndpoints
 {
- internal static IEndpointRouteBuilder MapRecentLogsEndpoints(this IEndpointRouteBuilder app)
- {
- app.MapGet("/api/logs/recent", (
- [FromQuery] int? count,
- EventStreamBuffer buffer,
- JsonSerializerOptions json) =>
- {
- // Clamp to the buffer's MaxBufferedEvents-ish ceiling. The JSX defaults to 200;
- // we cap at 2,000 to keep payload size sane if a caller asks for more.
- var requested = count is null or <= 0 ? DefaultCount : Math.Min(count.Value, MaxCount);
- // The warm-start is a LOG pre-roll. The shared EventStreamBuffer also carries
- // config-change envelopes (cross-tab re-hydration hints) which have no level,
- // no template, and no message - if they reach the feed the viewer renders a
- // blank row. Herald.OSS gates on LEVEL: a frame with no level is not a log, so
- // the feed endpoint filters to kind "log" only. Cross-tab config-change still
- // flows on GET /api/logs/stream for tabs that subscribe to it.
- var snapshot = buffer.SnapshotRecent(requested);
- var logsOnly = new List<EventEnvelope>(snapshot.Count);
- foreach (var envelope in snapshot)
- {
- if (string.Equals(envelope.Kind.Value, LogKind, StringComparison.Ordinal))
- {
- logsOnly.Add(envelope);
- }
- }
- // Serialize with the same JsonSerializerOptions the SSE writer uses so the wire
- // shape matches exactly — same kind/severity/message/properties layout, same
- // envelope discriminator handling.
- return Results.Json(logsOnly, json);
- }).WithTags("LogStream");
+    internal static IEndpointRouteBuilder MapRecentLogsEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/logs/recent", (
+            [FromQuery] int? count,
+            EventStreamBuffer buffer,
+            JsonSerializerOptions json) =>
+        {
+            // Clamp to the buffer's MaxBufferedEvents-ish ceiling. The JSX defaults to 200;
+            // we cap at 2,000 to keep payload size sane if a caller asks for more.
+            var requested = count is null or <= 0 ? DefaultCount : Math.Min(count.Value, MaxCount);
+            // The warm-start is a LOG pre-roll. The shared EventStreamBuffer also carries
+            // config-change envelopes (cross-tab re-hydration hints) which have no level,
+            // no template, and no message - if they reach the feed the viewer renders a
+            // blank row. Herald.OSS gates on LEVEL: a frame with no level is not a log, so
+            // the feed endpoint filters to kind "log" only. Cross-tab config-change still
+            // flows on GET /api/logs/stream for tabs that subscribe to it.
+            var snapshot = buffer.SnapshotRecent(requested);
+            var logsOnly = new List<EventEnvelope>(snapshot.Count);
+            foreach (var envelope in snapshot)
+            {
+                if (string.Equals(envelope.Kind.Value, LogKind, StringComparison.Ordinal))
+                {
+                    logsOnly.Add(envelope);
+                }
+            }
+            // Serialize with the same JsonSerializerOptions the SSE writer uses so the wire
+            // shape matches exactly — same kind/severity/message/properties layout, same
+            // envelope discriminator handling.
+            return Results.Json(logsOnly, json);
+        }).WithTags("LogStream");
 
- return app;
- }
+        return app;
+    }
 
- private const string LogKind = "log";
+    private const string LogKind = "log";
 
- private const int DefaultCount = 200;
- private const int MaxCount = 2000;
+    private const int DefaultCount = 200;
+    private const int MaxCount = 2000;
 }

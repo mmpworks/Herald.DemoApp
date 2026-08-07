@@ -18,46 +18,46 @@ namespace Herald.RestApi.FakeServer.Ingest.Decoders;
 /// </remarks>
 internal sealed class LogfmtDecoder : ILogFormatDecoder
 {
- public IngestFormat Format => IngestFormat.Logfmt;
+    public IngestFormat Format => IngestFormat.Logfmt;
 
- private static readonly HashSet<string> Reserved = new(System.StringComparer.Ordinal)
- {
- "ts", "time", "level", "msg", "message", "service",
- };
+    private static readonly HashSet<string> Reserved = new(System.StringComparer.Ordinal)
+    {
+        "ts", "time", "level", "msg", "message", "service",
+    };
 
- public bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events)
- {
- events = DecodeSupport.None;
- var pairs = LogfmtScanner.Scan(line);
- if (pairs.Count == 0) return false;
+    public bool TryDecode(string line, DecodeContext context, out IReadOnlyList<LogEvent> events)
+    {
+        events = DecodeSupport.None;
+        var pairs = LogfmtScanner.Scan(line);
+        if (pairs.Count == 0) return false;
 
- string? levelWord = null;
- string? msg = null;
- string? ts = null;
- var properties = new List<LogProperty>();
- foreach (var pair in pairs)
- {
- switch (pair.Key)
- {
- case "level": levelWord = pair.Value; break;
- case "msg" or "message": msg = pair.Value; break;
- case "ts" or "time": ts = pair.Value; break;
- default:
- if (!Reserved.Contains(pair.Key))
- {
- properties.Add(new LogProperty(pair.Key, pair.Value));
- }
- break;
- }
- }
+        string? levelWord = null;
+        string? msg = null;
+        string? ts = null;
+        var properties = new List<LogProperty>();
+        foreach (var pair in pairs)
+        {
+            switch (pair.Key)
+            {
+                case "level": levelWord = pair.Value; break;
+                case "msg" or "message": msg = pair.Value; break;
+                case "ts" or "time": ts = pair.Value; break;
+                default:
+                    if (!Reserved.Contains(pair.Key))
+                    {
+                        properties.Add(new LogProperty(pair.Key, pair.Value));
+                    }
+                    break;
+            }
+        }
 
- if (context.ResolveLevel(LevelVocabulary.ResolveStatusWord(levelWord)) is not { } level) return false;
+        if (context.ResolveLevel(LevelVocabulary.ResolveStatusWord(levelWord)) is not { } level) return false;
 
- var message = msg ?? "";
- var timestamp = DecodeSupport.ParseIsoOrNow(ts);
- var props = properties.Count == 0 ? LogEvent.EmptyProperties : properties;
- events = DecodeSupport.Single(
- DecodeSupport.BuildEvent(timestamp, level, category: null, messageTemplate: message, message, props));
- return true;
- }
+        var message = msg ?? "";
+        var timestamp = DecodeSupport.ParseIsoOrNow(ts);
+        var props = properties.Count == 0 ? LogEvent.EmptyProperties : properties;
+        events = DecodeSupport.Single(
+            DecodeSupport.BuildEvent(timestamp, level, category: null, messageTemplate: message, message, props));
+        return true;
+    }
 }

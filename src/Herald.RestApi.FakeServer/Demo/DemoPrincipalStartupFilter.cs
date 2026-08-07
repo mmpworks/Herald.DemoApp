@@ -32,69 +32,69 @@ namespace Herald.RestApi.FakeServer.Demo;
 /// </remarks>
 internal sealed class DemoPrincipalStartupFilter : IStartupFilter
 {
- private readonly IOptions<FakeServerOptions> _options;
+    private readonly IOptions<FakeServerOptions> _options;
 
- public DemoPrincipalStartupFilter(IOptions<FakeServerOptions> options)
- {
- ArgumentNullException.ThrowIfNull(options);
- _options = options;
- }
+    public DemoPrincipalStartupFilter(IOptions<FakeServerOptions> options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        _options = options;
+    }
 
- public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
- {
- app.Use(InjectPrincipal);
- next(app);
- };
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.Use(InjectPrincipal);
+        next(app);
+    };
 
- private Task InjectPrincipal(HttpContext context, RequestDelegate next)
- {
- var options = _options.Value;
- if (!options.EnableDemoMode)
- {
- return next(context);
- }
+    private Task InjectPrincipal(HttpContext context, RequestDelegate next)
+    {
+        var options = _options.Value;
+        if (!options.EnableDemoMode)
+        {
+            return next(context);
+        }
 
- context.User = BuildPrincipal(options.Demo, options.EnableEnterpriseSurface);
- return next(context);
- }
+        context.User = BuildPrincipal(options.Demo, options.EnableEnterpriseSurface);
+        return next(context);
+    }
 
- private static ClaimsPrincipal BuildPrincipal(DemoOptions demo, bool includeEnterpriseCapabilities)
- {
- var map = BearerClaimMap.Default;
- var claims = new List<Claim>
- {
- new(map.UserIdClaim, demo.DemoPrincipalUserId),
- new(map.AdminClaim, map.AdminClaimValue),
- new(map.TenantClaim, demo.SeedTenantId.Value),
- };
+    private static ClaimsPrincipal BuildPrincipal(DemoOptions demo, bool includeEnterpriseCapabilities)
+    {
+        var map = BearerClaimMap.Default;
+        var claims = new List<Claim>
+        {
+            new(map.UserIdClaim, demo.DemoPrincipalUserId),
+            new(map.AdminClaim, map.AdminClaimValue),
+            new(map.TenantClaim, demo.SeedTenantId.Value),
+        };
 
- // System-wide capability grants (the `@*` suffix is the bearer pipeline's wildcard for
- // "every tenant the caller can see"). The demo principal holds every documented capability
- // so paid-Dashboard development against the fake exercises the full feature surface.
- AddSystemCapability(claims, map, Capabilities.Administer);
- AddSystemCapability(claims, map, Capabilities.ReadTenant);
- AddSystemCapability(claims, map, Capabilities.WriteTenant);
- if (includeEnterpriseCapabilities)
- {
- AddEnterpriseCapabilities(claims, map);
- }
+        // System-wide capability grants (the `@*` suffix is the bearer pipeline's wildcard for
+        // "every tenant the caller can see"). The demo principal holds every documented capability
+        // so paid-Dashboard development against the fake exercises the full feature surface.
+        AddSystemCapability(claims, map, Capabilities.Administer);
+        AddSystemCapability(claims, map, Capabilities.ReadTenant);
+        AddSystemCapability(claims, map, Capabilities.WriteTenant);
+        if (includeEnterpriseCapabilities)
+        {
+            AddEnterpriseCapabilities(claims, map);
+        }
 
- var identity = new ClaimsIdentity(claims, authenticationType: "HeraldStaticPrincipal");
- return new ClaimsPrincipal(identity);
- }
+        var identity = new ClaimsIdentity(claims, authenticationType: "HeraldStaticPrincipal");
+        return new ClaimsPrincipal(identity);
+    }
 
- // Isolated (and never inlined) so the Community demo path — which ships
- // WITHOUT the Enterprise contract assembly on disk — never JITs a method body
- // that references an Enterprise type. Folding these grants back into
- // BuildPrincipal crashes the Community tool on first request.
- [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
- private static void AddEnterpriseCapabilities(List<Claim> claims, BearerClaimMap map)
- {
- AddSystemCapability(claims, map, EnterpriseCapabilities.ReadAudit);
- AddSystemCapability(claims, map, EnterpriseCapabilities.ManagePolicy);
- AddSystemCapability(claims, map, EnterpriseCapabilities.ManageGate);
- }
+    // Isolated (and never inlined) so the Community demo path — which ships
+    // WITHOUT the Herald.RestApi.Contracts.Enterprise assembly on disk — never
+    // JITs a method body that references an Enterprise type. Folding these
+    // grants back into BuildPrincipal crashes the OSS tool on first request.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void AddEnterpriseCapabilities(List<Claim> claims, BearerClaimMap map)
+    {
+        AddSystemCapability(claims, map, EnterpriseCapabilities.ReadAudit);
+        AddSystemCapability(claims, map, EnterpriseCapabilities.ManagePolicy);
+        AddSystemCapability(claims, map, EnterpriseCapabilities.ManageGate);
+    }
 
- private static void AddSystemCapability(List<Claim> claims, BearerClaimMap map, Capability capability) =>
- claims.Add(new Claim(map.CapabilityClaim, capability.Value + "@*"));
+    private static void AddSystemCapability(List<Claim> claims, BearerClaimMap map, Capability capability) =>
+        claims.Add(new Claim(map.CapabilityClaim, capability.Value + "@*"));
 }

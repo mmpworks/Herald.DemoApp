@@ -15,6 +15,7 @@ using Herald.RestApi.FakeServer;
 //   --url <url>         bind a specific URL
 //   --spa <path>        serve the SPA from a dev path instead of the embedded copy
 //   --no-demo           run API-only (no seed / no synthetic feed / no SPA defaults)
+//   --no-update-check   skip the NuGet index read that detects a newer published version
 //
 // This is the OSS Community tool: single-tenant, no licensing. There is no `--pro`
 // path here — the two-tenant gated demo needs the licensing engine, which the
@@ -46,8 +47,8 @@ var effectiveArgs = hasNoDemo
     ? forwarded.ToArray()
     : forwarded.Append("--demo").ToArray();
 
-// Community tool: the packed tool scrubs the Enterprise contract assemblies
-// from its publish output, so the Enterprise surface must stay off — with it
-// off, no code path loads those assemblies and the tool runs clean.
+// Community tool: the packed tool scrubs the Herald.RestApi.Contracts.Enterprise*
+// assemblies from its publish output, so the Enterprise surface must stay off —
+// with it off, no code path loads those assemblies and the tool runs clean.
 await FakeServerHost.RunAsync(effectiveArgs, opts => opts.EnableEnterpriseSurface = false)
     .ConfigureAwait(false);

@@ -34,106 +34,106 @@ namespace Herald.RestApi.FakeServer.Ingest;
 /// </remarks>
 internal sealed class IngestDispatcher
 {
- private readonly IReadOnlyDictionary<IngestFormat, ILogFormatDecoder> _decoders;
- private readonly DecodeContext _context;
- private readonly ILogLevelRegistry _levelRegistry;
- private readonly ILogger _logger;
+    private readonly IReadOnlyDictionary<IngestFormat, ILogFormatDecoder> _decoders;
+    private readonly DecodeContext _context;
+    private readonly ILogLevelRegistry _levelRegistry;
+    private readonly ILogger _logger;
 
- public IngestDispatcher(
- ILogLevelRegistry levelRegistry,
- ICurrentMinimumLevelProvider currentMin,
- ILogger logger)
- {
- _levelRegistry = levelRegistry ?? throw new ArgumentNullException(nameof(levelRegistry));
- ArgumentNullException.ThrowIfNull(currentMin);
- _logger = logger ?? throw new ArgumentNullException(nameof(logger));
- _context = new DecodeContext(levelRegistry, currentMin);
- _decoders = BuildDecoderTable();
- }
+    public IngestDispatcher(
+        ILogLevelRegistry levelRegistry,
+        ICurrentMinimumLevelProvider currentMin,
+        ILogger logger)
+    {
+        _levelRegistry = levelRegistry ?? throw new ArgumentNullException(nameof(levelRegistry));
+        ArgumentNullException.ThrowIfNull(currentMin);
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _context = new DecodeContext(levelRegistry, currentMin);
+        _decoders = BuildDecoderTable();
+    }
 
- private static IReadOnlyDictionary<IngestFormat, ILogFormatDecoder> BuildDecoderTable()
- {
- var decoders = new ILogFormatDecoder[]
- {
- new ClefDecoder(),
- new SerilogJsonDecoder(),
- new DatadogDecoder(),
- new EcsDecoder(),
- new OtlpDecoder(),
- new GelfDecoder(),
- new LokiDecoder(),
- new SplunkDecoder(),
- new SyslogDecoder(),
- new LogfmtDecoder(),
- };
- var table = new Dictionary<IngestFormat, ILogFormatDecoder>(decoders.Length);
- foreach (var decoder in decoders)
- {
- table[decoder.Format] = decoder;
- }
- return table;
- }
+    private static IReadOnlyDictionary<IngestFormat, ILogFormatDecoder> BuildDecoderTable()
+    {
+        var decoders = new ILogFormatDecoder[]
+        {
+            new ClefDecoder(),
+            new SerilogJsonDecoder(),
+            new DatadogDecoder(),
+            new EcsDecoder(),
+            new OtlpDecoder(),
+            new GelfDecoder(),
+            new LokiDecoder(),
+            new SplunkDecoder(),
+            new SyslogDecoder(),
+            new LogfmtDecoder(),
+        };
+        var table = new Dictionary<IngestFormat, ILogFormatDecoder>(decoders.Length);
+        foreach (var decoder in decoders)
+        {
+            table[decoder.Format] = decoder;
+        }
+        return table;
+    }
 
- /// <summary>
- /// Decodes one line under an optional format hint. Returns the decoded events
- /// (possibly empty) or null when the line is malformed for the resolved
- /// format. A null return is the caller's signal to count the line malformed.
- /// </summary>
- public IReadOnlyList<LogEvent>? Decode(string line, string? formatHint)
- {
- try
- {
- var hinted = IngestFormatHint.Resolve(formatHint);
- return hinted is { } format
- ? DecodeWithFormat(line, format)
- : DecodeBySniff(line);
- }
- catch (JsonException ex)
- {
- _logger.LogDebug(ex, "Skipping malformed ingest line.");
- return null;
- }
- }
+    /// <summary>
+    /// Decodes one line under an optional format hint. Returns the decoded events
+    /// (possibly empty) or null when the line is malformed for the resolved
+    /// format. A null return is the caller's signal to count the line malformed.
+    /// </summary>
+    public IReadOnlyList<LogEvent>? Decode(string line, string? formatHint)
+    {
+        try
+        {
+            var hinted = IngestFormatHint.Resolve(formatHint);
+            return hinted is { } format
+                ? DecodeWithFormat(line, format)
+                : DecodeBySniff(line);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogDebug(ex, "Skipping malformed ingest line.");
+            return null;
+        }
+    }
 
- // No hint: sniff JSON, route to the matched decoder, or fall back to the
- // Herald-native parser. A non-JSON line with no hint cannot be a JSON format
- // and cannot be a guessed TEXT format, so it is malformed.
- private IReadOnlyList<LogEvent>? DecodeBySniff(string line)
- {
- using var doc = JsonDocument.Parse(line); // throws JsonException on non-JSON → caught as malformed
- var format = FormatSniffer.Sniff(doc.RootElement);
- if (format is null)
- {
- _logger.LogDebug("Skipping ingest line: not a JSON object and no format hint.");
- return null;
- }
- return DecodeResolved(line, format.Value);
- }
+    // No hint: sniff JSON, route to the matched decoder, or fall back to the
+    // Herald-native parser. A non-JSON line with no hint cannot be a JSON format
+    // and cannot be a guessed TEXT format, so it is malformed.
+    private IReadOnlyList<LogEvent>? DecodeBySniff(string line)
+    {
+        using var doc = JsonDocument.Parse(line); // throws JsonException on non-JSON → caught as malformed
+        var format = FormatSniffer.Sniff(doc.RootElement);
+        if (format is null)
+        {
+            _logger.LogDebug("Skipping ingest line: not a JSON object and no format hint.");
+            return null;
+        }
+        return DecodeResolved(line, format.Value);
+    }
 
- // Hinted: a TEXT format hint skips the JSON probe; a JSON format hint still
- // routes through the same resolved path.
- private IReadOnlyList<LogEvent>? DecodeWithFormat(string line, IngestFormat format) =>
- DecodeResolved(line, format);
+    // Hinted: a TEXT format hint skips the JSON probe; a JSON format hint still
+    // routes through the same resolved path.
+    private IReadOnlyList<LogEvent>? DecodeWithFormat(string line, IngestFormat format) =>
+        DecodeResolved(line, format);
 
- private IReadOnlyList<LogEvent>? DecodeResolved(string line, IngestFormat format)
- {
- if (format == IngestFormat.HeraldNative)
- {
- return DecodeNative(line);
- }
- if (!_decoders.TryGetValue(format, out var decoder))
- {
- _logger.LogDebug("No decoder registered for format {Format}.", format);
- return null;
- }
- return decoder.TryDecode(line, _context, out var events) ? events : null;
- }
+    private IReadOnlyList<LogEvent>? DecodeResolved(string line, IngestFormat format)
+    {
+        if (format == IngestFormat.HeraldNative)
+        {
+            return DecodeNative(line);
+        }
+        if (!_decoders.TryGetValue(format, out var decoder))
+        {
+            _logger.LogDebug("No decoder registered for format {Format}.", format);
+            return null;
+        }
+        return decoder.TryDecode(line, _context, out var events) ? events : null;
+    }
 
- // Herald-native bridges to the existing parser so the loopback + default
- // producer path keeps its exact prior behaviour (single event or null).
- private IReadOnlyList<LogEvent>? DecodeNative(string line)
- {
- var logEvent = LogEventJsonParser.TryParse(line, _levelRegistry, _logger);
- return logEvent is null ? null : new[] { logEvent };
- }
+    // Herald-native bridges to the existing parser so the loopback + default
+    // producer path keeps its exact prior behaviour (single event or null).
+    private IReadOnlyList<LogEvent>? DecodeNative(string line)
+    {
+        var logEvent = LogEventJsonParser.TryParse(line, _levelRegistry, _logger);
+        return logEvent is null ? null : new[] { logEvent };
+    }
 }

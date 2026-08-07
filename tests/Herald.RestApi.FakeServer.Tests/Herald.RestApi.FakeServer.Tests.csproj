@@ -8,6 +8,34 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Herald.RestApi.FakeServer\Herald.RestApi.FakeServer.csproj" />
+
+    <!--
+      Pull the Conformance NuGets directly so xUnit discovers the inherited Pro + Enterprise
+      conformance tests in this assembly.
+    -->
+    <ProjectReference Include="..\..\..\Herald.RestApi\src\Herald.RestApi.Contracts.Conformance\Herald.RestApi.Contracts.Conformance.csproj" />
+    <ProjectReference Include="..\..\..\Herald.RestApi\src\Herald.RestApi.Contracts.Enterprise.Conformance\Herald.RestApi.Contracts.Enterprise.Conformance.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      2026-06-03 (Max): engine-coupled tests excluded from the OSS test project.
+      These exercise the licensing ENGINE path (mint a real Ed25519 token via NSec +
+      LicenseTokenFormatV2, install the engine's LicenseAwareTenantAdmissionPolicy,
+      prove multi-tenant unlock). That path no longer ships in the OSS host — the host
+      now wires the WaitingLicenseActivation stub against the ILicenseActivation seam,
+      with no engine reference. These tests move to the PAID-host follow-on, which
+      composes the engine. Excluded (not deleted) so the follow-on can re-home them.
+      The OSS activation behavior is pinned by WaitingLicenseActivationTests instead.
+    -->
+    <Compile Remove="LicenseActivationEndpointTests.cs" />
+    <Compile Remove="Isolation\MultiTenantAdmissionTests.cs" />
+    <Compile Remove="Isolation\PipelineRebuildCoordinatorTenantRoutingTests.cs" />
+    <!-- The two-tenant Pro proof + its fixture/minter mint real Ed25519 tokens against
+         the engine and drive the (now removed) Pro source. Paid-host follow-on. -->
+    <Compile Remove="ProTwoTenantHttpTests.cs" />
+    <Compile Remove="ProServedPathWave3Tests.cs" />
+    <Compile Remove="Fixtures\ProTwoTenantServerFixture.cs" />
   </ItemGroup>
 
   <ItemGroup>
